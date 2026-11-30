@@ -48,17 +48,10 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 	// Deletes an AI generated image
 	public async Task<string> DeleteImage(DeleteImageDTO deleteImageDTO)
 	{
-		// Generate request body
-		using StringContent jsonContent = new(
-			JsonSerializer.Serialize(deleteImageDTO),
-			Encoding.UTF8,
-			"application/json"
-		);
-
 		// Send request to CORES's API
 		string url = $"{BASE_URL}/images/{deleteImageDTO.ImageId}";
-		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", images.CoreJWT);
-		using HttpResponseMessage res = await httpClient.PostAsync( url, jsonContent );
+		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", deleteImageDTO.CoreJWT);
+		using HttpResponseMessage res = await httpClient.DeleteAsync(url);
 
 		// Check if the request was successful
 		if (!res.IsSuccessStatusCode)
