@@ -250,7 +250,7 @@ builder.Services.AddScoped<IPackedRepository, PackedRepository>();
 builder.Services.AddScoped<ISubIngredientRepository, SubIngredientRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ITagRepository, TagRepository>();
-builder.Services.AddScoped<IPreferenceRepository, PreferenceRepository>();
+builder.Services.AddScoped<IPreferencesRepository, PreferencesRepository>();
 
 
 // Add Services
@@ -273,7 +273,7 @@ builder.Services.AddHttpClient<IPixabayApi, PixabayApi>();
 builder.Services.AddTransient<IWebClientWrapper, WebClientWrapper>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ITagService, TagService>();
-builder.Services.AddScoped<IPreferenceService, PreferenceService>();
+builder.Services.AddScoped<IPreferencesService, PreferencsService>();
 
 
 
