@@ -108,7 +108,7 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 			// Get image from CORE API
 			coreRes = await coreApi.GetImages(getImageBody);
 			
-			if (coreRes == null)
+			if (coreRes == null || coreRes.Count != 1)
 			{
 				Console.WriteLine($"Image not ready yet. Attempt {i + 1}/5");
 				continue;
@@ -126,4 +126,15 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 		return coreRes[0];
 	}
 
+	public async Task<List<string>> GetAiSavedImage(GetImageDTO getImageBody)
+	{
+		var coreRes = await coreApi.GetImages(getImageBody);
+		
+		if (coreRes == null || coreRes.Count != 1)
+		{
+			throw new InvalidOperationException("Failed to retrieve image after multiple attempts.");
+		}
+
+		return coreRes;
+	}
 }

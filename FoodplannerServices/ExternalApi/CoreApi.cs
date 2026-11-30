@@ -37,6 +37,7 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 			.EnumerateArray()
 			.Select(x => x.GetString())
 			.Where(x => x != null)
+    		.Select(x => $"data:image/jpeg;base64,{x}")
 			.ToList();
 	}
 

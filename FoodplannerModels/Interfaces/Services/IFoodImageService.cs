@@ -12,4 +12,5 @@ public interface IFoodImageService
 	public Task<string> CreateAiImage(int userId, string coreToken, string prompt);
     public Task<IEnumerable<FoodImage>> GetAllStockImagesAsync();
     public Task<string> DeleteAiImage(DeleteImageDTO deleteImageDTO);
+	public Task<List<string>> GetAiSavedImage(GetImageDTO getImageBody);
 }
