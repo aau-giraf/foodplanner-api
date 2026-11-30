@@ -19,8 +19,13 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 			"application/json"
 		);
 
-		string url = $"{BASE_URL}/images?" + string.Join("&", "token=" + images.CoreJWT);
-        using HttpResponseMessage res = await httpClient.PostAsync(url, jsonContent);
+		string url = $"{BASE_URL}/images";
+		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", images.CoreJWT);
+        using HttpRequestMessage req = new(HttpMethod.Get, url)
+		{
+			Content = jsonContent
+		};
+		using HttpResponseMessage res = await httpClient.SendAsync(req);
 		
 		// Response statuscode shuld be between 200-299
 		if (!res.IsSuccessStatusCode)
@@ -51,7 +56,8 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 		);
 
 		// Send request to CORES's API
-		string url = $"{BASE_URL}/images/{deleteImageDTO.ImageId}" + string.Join("&", "token=" + deleteImageDTO.CoreJWT);
+		string url = $"{BASE_URL}/images/{deleteImageDTO.ImageId}";
+		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", images.CoreJWT);
 		using HttpResponseMessage res = await httpClient.PostAsync( url, jsonContent );
 
 		// Check if the request was successful
