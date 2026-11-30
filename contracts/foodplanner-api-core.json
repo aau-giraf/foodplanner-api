@@ -64,6 +64,23 @@
         "status": 200
       },
       "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to remove a parent from a child",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "parent 2 is linked to child 5"
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "path": "/legacy/foodplanner/api/Children/RemoveParentFromChild/5/parents/2"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
     }
   ],
   "metadata": {
