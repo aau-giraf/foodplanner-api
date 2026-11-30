@@ -86,7 +86,7 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
     }
 
 	// Create an AI-generated image based on a prompt.
-	public async Task<string> CreateAiImage(int userId, string prompt)
+	public async Task<string> CreateAiImage(int userId, string coreToken, string prompt)
 	{
 		// Call AI API to create an image
 		var imageId = await aiApi.CreateImage(userId, prompt);
@@ -95,15 +95,20 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 		await Task.Delay(4000);
 
 		// Poll CORE API for the image MAX 5 times with 1 sec delay between each call
+		GetImageDTO getImageBody = new GetImageDTO
+		{
+			CoreJWT = coreToken,
+			ImageIds = new List<string> {imageId}
+		};
 		List<string> coreRes = null;
 		for (int i = 0; i < 5; i++)
 		{
 			await Task.Delay(1000);
 
-			// Get image form CORE API
-			coreRes = await coreApi.GetImages(new List<string> { imageId });
+			// Get image from CORE API
+			coreRes = await coreApi.GetImages(getImageBody);
 			
-			if (coreRes == null)
+			if (coreRes == null || coreRes.Count != 1)
 			{
 				Console.WriteLine($"Image not ready yet. Attempt {i + 1}/5");
 				continue;
@@ -119,5 +124,17 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 		}
 
 		return coreRes[0];
+	}
+
+	public async Task<List<string>> GetAiSavedImage(GetImageDTO getImageBody)
+	{
+		var coreRes = await coreApi.GetImages(getImageBody);
+		
+		if (coreRes == null || coreRes.Count != 1)
+		{
+			throw new InvalidOperationException("Failed to retrieve image after multiple attempts.");
+		}
+
+		return coreRes;
 	}
 }

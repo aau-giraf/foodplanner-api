@@ -196,17 +196,18 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 	// URL: api/Images/CreateAiImage
 	// Creates an AI-generated image based on a prompt. Returns 200 OK with the image
 	[HttpPost]
-	[Authorize(Roles = "Admin, Teacher,Parent")]
+	[Authorize(Roles = "Admin, Teacher, Parent")]
 	[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
 	public async Task<IActionResult> CreateAiImage([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAiImageDTO req)
 	{
+		string coreJWT = "";
 		// Retrieve UserId from the JWT token
 		var idString = authService.RetrieveIdFromJwtToken(token);
 		if (!int.TryParse(idString, out int userId))
 		{
 			return BadRequest(new ErrorResponseDTO {Message = ["Invalid user ID"]});
 		}
-		var image = await foodImageService.CreateAiImage(userId, req.Prompt);
+		var image = await foodImageService.CreateAiImage(userId, coreJWT, req.Prompt);
 		if (image == null)
 		{
 			return BadRequest(new ErrorResponseDTO {Message = ["Image creation failed"]});
@@ -214,4 +215,21 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 		return Ok(image);
 	}
 
+	[HttpGet]
+	[Authorize(Roles = "Admin, Teacher, Parent, Child")]
+	[ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
+	public async Task<IActionResult> GetAiSavedImage([FromHeader(Name = "Authorization")] string token, [FromBody] List<string> imageIds)
+	{
+		string coreJWT = "";
+		if (imageIds == null || !imageIds.Any())
+		{
+            return BadRequest("No imageIds provided");
+		}
+		var images = await foodImageService.GetAiSavedImage(new GetImageDTO { ImageIds = imageIds, CoreJWT = coreJWT });
+		if (images == null || !images.Any())
+		{
+			return BadRequest(new ErrorResponseDTO {Message = ["No images found"]});
+		}
+		return Ok(images);
+	}
 }
