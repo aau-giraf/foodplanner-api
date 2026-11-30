@@ -1,15 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
-using FoodplannerDataAccessSql;
 using FoodplannerModels.Lunchbox;
-using Npgsql;
 
 namespace Test.E2E;
 
 [Collection("E2EDatabase")]
 public class MealE2ETest : IDisposable
 {
-    private readonly PostgreSQLConnectionFactory connectionFactory;
+    private readonly E2ETestDataFunctions testData;
     private readonly HttpClient client;
     private const int UserId = 12345;
 
@@ -17,7 +15,7 @@ public class MealE2ETest : IDisposable
         DatabaseFixture fixture,
         E2EWebApplicationFactory factory)
     {
-        connectionFactory = fixture.ConnectionFactory;
+        testData = new E2ETestDataFunctions(fixture.ConnectionFactory);
         client = TestAuthentication.CreateAuthenticatedClient(factory, UserId);
     }
 
@@ -59,7 +57,7 @@ public class MealE2ETest : IDisposable
             Assert.Empty(createdMeal.Ingredients);
 
             // Assert persisted database data
-            var stored = await GetStoredMealAsync(createdMeal.Id);
+            var stored = await testData.GetStoredMealAsync(createdMeal.Id);
 
             Assert.NotNull(stored);
             Assert.Equal(createdMeal.Id, stored.Value.Id);
@@ -72,46 +70,111 @@ public class MealE2ETest : IDisposable
         finally
         {
             // Cleanup
-            await DeleteTestMealByNameAsync(meal.Name);
+            await testData.DeleteTestMealByNameAsync(meal.Name);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Update_UpdateMeal()
+    {
+        // Arrange
+        //meal info
+        string name = "E2E_Update_Original_Meal";
+        int userId = UserId;
+        DateOnly date = new DateOnly(2026, 11, 2);
+        bool template = false;
+
+        var id = await testData.InsertTestMealAsync(name, userId, date, template);
+
+        var meal = new Meal
+        {
+            Id = id,
+            Name = "E2E_Update_Modified_Meal",
+            Date = new DateOnly(2026, 11, 3),
+            Template = true,
+            User_id = UserId
+        };
+
+        try
+        {
+            // Act
+            using var response = await client.PutAsJsonAsync("/api/Meals/Update", meal);
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var updatedMeal = await response.Content.ReadFromJsonAsync<MealWithIngredientsDTO>();
+
+            Assert.NotNull(updatedMeal);
+            Assert.Equal(id, updatedMeal.Id);
+            Assert.Equal(meal.Name, updatedMeal.Name);
+            Assert.Equal(meal.User_id, updatedMeal.User_id);
+            Assert.Equal(meal.Date, updatedMeal.Date);
+            Assert.Equal(meal.Template, updatedMeal.Template);
+            Assert.Null(updatedMeal.Image_id);
+            Assert.Empty(updatedMeal.Ingredients);
+            
+            // Assert persisted database data
+            var stored = await testData.GetStoredMealAsync(id);
+
+            Assert.NotNull(stored);
+            Assert.Equal(id, stored.Value.Id);
+            Assert.Equal(meal.User_id, stored.Value.UserId);
+            Assert.Equal(meal.Name, stored.Value.Name);
+            Assert.Equal(meal.Date, stored.Value.Date);
+            Assert.Equal(meal.Template, stored.Value.Template);
+            Assert.True(stored.Value.ImageIdIsNull);
+        }
+        finally
+        {
+            // Cleanup
+            await testData.DeleteTestMealByNameAsync(name);
+            await testData.DeleteTestMealByNameAsync(meal.Name);
         }
     }
 
 
-
-    //Helper functions
-    // Reads persisted data directly from PostgreSQL
-    private async Task<(int Id, int UserId, string Name, DateOnly Date, bool Template, bool ImageIdIsNull)?> GetStoredMealAsync(int id)
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Delete_DeleteMeal()
     {
-        await using var connection = connectionFactory.Create();
-        await connection.OpenAsync();
+        // Arrange
+        //meal info
+        string name = "E2E_Delete_Meal";
+        int userId = UserId;
+        DateOnly date = new DateOnly(2026, 11, 2);
+        bool template = false;
 
-        await using var command = new NpgsqlCommand("SELECT id, user_id, name, date, template, image_id FROM meals WHERE id = @id", connection);
+        var id = await testData.InsertTestMealAsync(name, userId, date, template);
+        
 
-        command.Parameters.AddWithValue("id", id);
+        try
+        {
+            // Act
+            using var response = await client.DeleteAsync($"/api/Meals/Delete/{id}");
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        await using var reader = await command.ExecuteReaderAsync();
+            var deletedMeal = await response.Content.ReadFromJsonAsync<MealWithIngredientsDTO>();
 
-        if (!await reader.ReadAsync())
-            return null;
+            Assert.NotNull(deletedMeal);
+            Assert.Equal(id, deletedMeal.Id);
+            Assert.Equal(name, deletedMeal.Name);
+            Assert.Equal(userId, deletedMeal.User_id);
+            Assert.Equal(date, deletedMeal.Date);
+            Assert.Equal(template, deletedMeal.Template);
+            Assert.Null(deletedMeal.Image_id);
+            Assert.Empty(deletedMeal.Ingredients);
 
-        return (
-            reader.GetInt32(0),reader.GetInt32(1),reader.GetString(2),
-            reader.GetFieldValue<DateOnly>(3),reader.GetBoolean(4),reader.IsDBNull(5)
-            );
+            // Assert persisted database data
+            var stored = await testData.GetStoredMealAsync(id);
+            Assert.Null(stored);
+        }
+        finally
+        {
+            // Cleanup
+            await testData.DeleteTestMealByNameAsync(name);
+        }
     }
-
-    // Removes test data directly from PostgreSQL
-    private async Task DeleteTestMealByNameAsync(string name)
-    {
-        await using var connection = connectionFactory.Create();
-        await connection.OpenAsync();
-
-        await using var command = new NpgsqlCommand("DELETE FROM meals WHERE name = @name",connection);
-
-        command.Parameters.AddWithValue("name", name);
-
-        await command.ExecuteNonQueryAsync();
-    }
-
 }
 
