@@ -1,12 +1,20 @@
 name: .NET
+
 on:
   push:
     branches: [ "staging" ]
   pull_request:
     branches: [ "staging" ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      CLIENT_ID: ${{ secrets.CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+      WORKSPACE: ${{ secrets.WORKSPACE }}
+
     services:
       postgres:
         image: postgres:latest
@@ -21,22 +29,24 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+
     steps:
     - uses: actions/checkout@v4
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 10.0.x
+
     - name: Restore dependencies
       run: dotnet restore
+
     - name: Build
       run: dotnet build --no-restore
+
     - name: Run backend in background
-      if: ${{ secrets.CLIENT_ID != '' && secrets.CLIENT_SECRET != '' && secrets.WORKSPACE != '' }}
+      if: ${{ env.CLIENT_ID != '' && env.CLIENT_SECRET != '' && env.WORKSPACE != '' }}
       env:
-        CLIENT_ID: ${{ secrets.CLIENT_ID }}
-        CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
-        WORKSPACE: ${{ secrets.WORKSPACE }}
         DB_HOST: 127.0.0.1
         DB_PORT: 7654
         DB_USER: postgres
@@ -44,13 +54,15 @@ jobs:
         DB_NAME: giraf
       run: |
         dotnet run --no-build --urls http://localhost:8080 --project FoodplannerApi/FoodplannerApi.csproj &
-        echo $! > backend.pid &
+        echo $! > backend.pid
         sleep 30
+
     - name: Generate OpenAPI JSON
-      if: ${{ secrets.CLIENT_ID != '' && secrets.CLIENT_SECRET != '' && secrets.WORKSPACE != '' }}
+      if: ${{ env.CLIENT_ID != '' && env.CLIENT_SECRET != '' && env.WORKSPACE != '' }}
       run: curl http://localhost:8080/swagger/v1/swagger.json -o openapi.json
+
     - name: Upload OpenAPI JSON as artifact
-      if: ${{ secrets.CLIENT_ID != '' && secrets.CLIENT_SECRET != '' && secrets.WORKSPACE != '' }}
+      if: ${{ env.CLIENT_ID != '' && env.CLIENT_SECRET != '' && env.WORKSPACE != '' }}
       uses: actions/upload-artifact@v4
       with:
         name: openapi-json
