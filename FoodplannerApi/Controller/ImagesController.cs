@@ -222,6 +222,8 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 		return Ok(image);
 	}
 
+	// URL: api/Images/GetAiSavedImage
+	// Retrieves AI-generated images based on a list of imageIds. Returns 200 OK with
 	[HttpGet]
 	[Authorize(Roles = "Admin, Teacher, Parent, Child")]
 	[ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
