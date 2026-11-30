@@ -18,6 +18,8 @@ public static class FoodplannerSeeder
         await PackedSeeder.SeedAsync(connection, transaction);
         await CategorySeeder.SeedAsync(connection, transaction);
         await TagSeeder.SeedAsync(connection, transaction);
+        await PreferencesSeeder.SeedAsync(connection, transaction);
+
         await Task.CompletedTask;
     }
 }

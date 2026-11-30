@@ -30,7 +30,7 @@ public class FoodplannerSeederIntegrationTests
 
         // Reset test tables and IDs. The transaction is rolled back after the test.
         await using (var reset = new NpgsqlCommand("""
-            TRUNCATE TABLE tags, packed, subingredient, categories, meals, ingredients
+            TRUNCATE TABLE tags, packed, subingredient, categories, meals, ingredients, preferences
             RESTART IDENTITY CASCADE;
             """, connection, transaction))
         {

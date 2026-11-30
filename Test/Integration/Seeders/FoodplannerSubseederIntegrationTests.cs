@@ -34,6 +34,7 @@ public class FoodplannerSubseederIntegrationTests
         Assert.Equal(5, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM packed"));
         Assert.Equal(11, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM categories"));
         Assert.Equal(16, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM tags"));
+        Assert.Equal(10, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM preferences"));
 
         Assert.Equal(1, await CountAsync(connection, transaction,
             "SELECT COUNT(*) FROM meals WHERE name = 'Test''s Madpakke'"));
@@ -61,6 +62,8 @@ public class FoodplannerSubseederIntegrationTests
             WHERE i.name = 'Æble' AND c.name = 'Frugt og Grønt'
             """));
 
+        Assert.Equal(1, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM preferences WHERE child_id = '5' AND food_name = 'banan' AND rating = 'godt'"));
+
         await transaction.RollbackAsync();
     }
 
@@ -86,6 +89,7 @@ public class FoodplannerSubseederIntegrationTests
         Assert.Equal(5, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM packed"));
         Assert.Equal(11, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM categories"));
         Assert.Equal(16, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM tags"));
+        Assert.Equal(10, await CountAsync(connection, transaction, "SELECT COUNT(*) FROM preferences"));
 
         await transaction.RollbackAsync();
     }
@@ -93,7 +97,7 @@ public class FoodplannerSubseederIntegrationTests
     private static async Task ResetTablesAsync(NpgsqlConnection connection, NpgsqlTransaction transaction)
     {
         await using var command = new NpgsqlCommand("""
-            TRUNCATE TABLE tags, packed, subingredient, categories, meals, ingredients
+            TRUNCATE TABLE tags, packed, subingredient, categories, meals, ingredients, preferences
             RESTART IDENTITY CASCADE;
             """, connection, transaction);
         await command.ExecuteNonQueryAsync();
