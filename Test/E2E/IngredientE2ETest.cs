@@ -129,4 +129,41 @@ public class IngredientE2ETest : IDisposable
             await testData.DeleteTestIngredientByNameAsync(ingredient.Name);
         }
     }
+
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Delete_DeleteIngredient()
+    {
+        // Arrange
+        //Ingredient info
+        string name = "E2E_Delete_Ingredient";
+
+        var id = await testData.InsertTestIngredientAsync(name, UserId);
+
+        try
+        {
+            // Act
+            using var response = await client.DeleteAsync($"/api/Ingredients/Delete/{id}");
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var deletedIngredient = await response.Content.ReadFromJsonAsync<Ingredient>();
+
+            Assert.NotNull(deletedIngredient);
+            Assert.Equal(id, deletedIngredient.Id);
+            Assert.Equal(name, deletedIngredient.Name);
+            Assert.Equal(UserId, deletedIngredient.User_id);
+            Assert.Null(deletedIngredient.Image_id);
+            Assert.False(deletedIngredient.Is_stock_img);
+
+            // Assert persisted database data
+            var stored = await testData.GetStoredIngredientAsync(id);
+            Assert.Null(stored);
+        }
+        finally
+        {
+            // Cleanup
+            await testData.DeleteTestIngredientByNameAsync(name);
+        }
+    }
 }
