@@ -33,6 +33,12 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
         return await preferencesRepository.UpdateAsync(preferences);
     }
 
+    // Method for deleting preference
+    public async Task<int> DeletePreferencesAsync(int preferenceId)
+    {
+        return await preferencesRepository.DeleteAsync(preferenceId);
+    }
+
     // Retrieves a list of preferences from child id 
     public async Task<IEnumerable<PreferenceDTO>> GetPreferencesByChildIdAsync(int id)
     {
@@ -61,10 +67,23 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
         }
     } 
 
-        
-    // Method for deleting preference
-    public async Task<int> DeletePreferencesAsync(int preferenceId)
+    private const string DislikedRating = "Disliked";
+    private const int RetryAfterDays = 30;
+    private const int RecommendationLimit = 5;
+
+    // Retrieves previously disliked foods that can be recommended again
+    public async Task<IEnumerable<Preference>> RecommendRetryAsync(int childId)
     {
-        return await preferencesRepository.DeleteAsync(preferenceId);
-    }
+        var cutoffDate = DateTime.SpecifyKind(
+            DateTime.UtcNow.AddDays(-RetryAfterDays),
+            DateTimeKind.Unspecified
+        );
+
+        return await preferencesRepository.GetRetryCandidatesAsync(
+            childId,
+            DislikedRating,
+            cutoffDate,
+            RecommendationLimit
+        );
+    }   
 }

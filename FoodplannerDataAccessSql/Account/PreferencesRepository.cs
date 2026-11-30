@@ -39,6 +39,13 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
         });
     }
 
+    // Method for deleting preferences
+    public async Task<int> DeleteAsync(int preferenceId)
+    {
+        var sql = "DELETE FROM preferences WHERE id = @id";
+        return await executor.ExecuteAsync(sql, new {Id = preferenceId});
+    }
+
     // Given child id, return list of their preferences
     public async Task<IEnumerable<PreferenceDTO>> GetPreferencesByChildIdAsync(int id)
     {
@@ -47,6 +54,12 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
         return await executor.QueryAsync<PreferenceDTO>(sql, new { Id = id });
     }
 
+    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
+    {
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating";
+        return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating});
+    }
+    
     // Retrieves previously disliked foods that are eligible to be tried again
     public async Task<IEnumerable<Preference>> GetRetryCandidatesAsync(
         int childId,
@@ -83,17 +96,5 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
             Limit = limit
         });
     }
-
-    public async Task<int> DeleteAsync(int id)
-    {
-        var sql = "DELETE FROM preferences WHERE id = @id";
-        return await executor.ExecuteAsync(sql, new {Id = id});
-    }
-    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
-    {
-        var sql = "SELECT * FROM preferences WHERE rating = @Rating";
-        return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating});
-    }
-    
     
 }
