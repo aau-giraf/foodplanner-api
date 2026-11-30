@@ -48,7 +48,7 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
     }
 
     
-
+    // Method for deleting preference
         public async Task<int> DeletePreferencesAsync(int preferenceId)
     {
         return await preferencesRepository.DeleteAsync(preferenceId);
