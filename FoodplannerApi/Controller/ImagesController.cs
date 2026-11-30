@@ -200,13 +200,20 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 	[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
 	public async Task<IActionResult> CreateAiImage([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAiImageDTO req)
 	{
-		string coreJWT = "";
+		// Retrieve Core JWT from the provided token
+		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
+		if (!string.IsNullOrEmpty(coreJWT))
+		{
+			return BadRequest(new ErrorResponseDTO {Message = ["Invalid core token"]});
+		}
+
 		// Retrieve UserId from the JWT token
 		var idString = authService.RetrieveIdFromJwtToken(token);
 		if (!int.TryParse(idString, out int userId))
 		{
 			return BadRequest(new ErrorResponseDTO {Message = ["Invalid user ID"]});
 		}
+
 		var image = await foodImageService.CreateAiImage(userId, coreJWT, req.Prompt);
 		if (image == null)
 		{
@@ -220,11 +227,20 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 	[ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
 	public async Task<IActionResult> GetAiSavedImage([FromHeader(Name = "Authorization")] string token, [FromBody] List<string> imageIds)
 	{
-		string coreJWT = "";
+		// Retrieve Core JWT from the provided token
+		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
+		if (!string.IsNullOrEmpty(coreJWT))
+		{
+			return BadRequest(new ErrorResponseDTO {Message = ["Invalid core token"]});
+		}
+
+		// Check if imageIds are provided
 		if (imageIds == null || !imageIds.Any())
 		{
             return BadRequest("No imageIds provided");
 		}
+
+		// Create a GetImageDTO object with the provided imageIds and coreJWT
 		var images = await foodImageService.GetAiSavedImage(new GetImageDTO { ImageIds = imageIds, CoreJWT = coreJWT });
 		if (images == null || !images.Any())
 		{
