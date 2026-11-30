@@ -14,6 +14,8 @@ public class CoreClient(HttpClient httpClient)
 
     private const string DeleteUserByIdPath = "/legacy/foodplanner/api/Admin/Delete/";
 
+    private const string UpdateChildPath = "legacy/foodplanner/api/Admin/UpdateChild";
+
     // add a new method here when writing a new Pact test for an endpoint
     // replace the request type with the desired one. 
     public async Task<IEnumerable<Classroom>> GetAllClassroomsAsync()
@@ -31,5 +33,10 @@ public class CoreClient(HttpClient httpClient)
     public async Task DeleteUserByIdTestAsync(int id)
     {
         await httpClient.DeleteAsync(DeleteUserByIdPath + id);
+    }
+
+    public async Task UpdateChildTestAsync(ChildrenDTO child)
+    {
+        await httpClient.PutAsJsonAsync(UpdateChildPath, child);
     }
 }

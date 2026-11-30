@@ -79,4 +79,41 @@ public class CoreAdminPactTests
             await client.DeleteUserByIdTestAsync(1);
         });
     }
+
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task UpdateChildrenAsync_satisfies_the_contract_with_core()
+    {
+        _pact
+            .UponReceiving("a request to update a child profile")
+            .Given("that child does not exist")
+            .WithRequest(HttpMethod.Put, "/legacy/foodplanner/api/Admin/UpdateChild")
+            .WithJsonBody(new
+            {
+                childId = Match.Integer(1),
+                firstName = Match.Regex("Hans", "^[A-Za-z]+$"),
+                lastName = Match.Regex("Hansen", "^[A-Za-z]+$"),
+                parentId = Match.Integer(1), // This value doesn't really matter as it isn't used in the service, but is present nonetheless
+                classId = Match.Integer(1)
+            })
+            .WillRespond()
+            .WithStatus(HttpStatusCode.NotFound);
+
+        await _pact.VerifyAsync(async context =>
+        {
+            using HttpClient http = new HttpClient { BaseAddress = context.MockServerUri };
+            CoreClient client = new CoreClient(http);
+
+            ChildrenDTO child = new ChildrenDTO
+            {
+                ChildId = -1, // ensure child is not found
+                FirstName = "Hans",
+                LastName = "Hansen",
+                ClassId = 2
+            };
+
+            await client.UpdateChildTestAsync(child);
+        });
+    }
 }
