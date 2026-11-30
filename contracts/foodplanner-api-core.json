@@ -182,11 +182,11 @@
       "request": {
         "body": {
           "content": {
-            "childId": 1,
+            "childId": -1,
             "classId": 2,
             "firstName": "Hans",
             "lastName": "Hansen",
-            "parentId": 2
+            "parentId": 1
           },
           "contentType": "application/json",
           "encoded": false

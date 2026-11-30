@@ -91,11 +91,11 @@ public class CoreAdminPactTests
             .WithRequest(HttpMethod.Put, "/legacy/foodplanner/api/Admin/UpdateChild")
             .WithJsonBody(new
             {
-                childId = Match.Integer(1),
+                childId = Match.Integer(-1), // ensure child is not found
                 firstName = Match.Regex("Hans", "^[A-Za-z]+$"),
                 lastName = Match.Regex("Hansen", "^[A-Za-z]+$"),
                 parentId = Match.Integer(1), // This value doesn't really matter as it isn't used in the service, but is present nonetheless
-                classId = Match.Integer(1)
+                classId = Match.Integer(2)
             })
             .WillRespond()
             .WithStatus(HttpStatusCode.NotFound);
@@ -107,7 +107,7 @@ public class CoreAdminPactTests
 
             ChildrenDTO child = new ChildrenDTO
             {
-                ChildId = -1, // ensure child is not found
+                ChildId = -1,
                 FirstName = "Hans",
                 LastName = "Hansen",
                 ClassId = 2
