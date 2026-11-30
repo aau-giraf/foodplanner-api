@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using FoodplannerModels.Interfaces.ExternalApi;
 using FoodplannerModels.DTOs.ExternalApi.Ai;
+using FoodplannerModels.Account;
 
 namespace FoodplannerServices.ExternalApi;
 
@@ -37,6 +38,37 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 			throw new HttpRequestException($"Request to CORE API failed with status code: {res.StatusCode}");
 		}
 
+		// Return confirmation message
 		return "deleted image with UUID: " + deleteImageDTO.ImageId;
+	}
+
+	public async Task<string> LoginCore(LoginDTO loginDTO)
+	{
+		// Code is currently commented out, as it requires an active connection to CORE
+		/*
+		// Generate request body
+		using StringContent jsonContent = new(
+			JsonSerializer.Serialize(loginDTO),
+			Encoding.UTF8,
+			"application/json"
+		);
+
+		// Send request to CORES's API
+		string url = $"{BASE_URL}/login";
+		using HttpResponseMessage res = await httpClient.PostAsync(
+			url, 
+			jsonContent
+		);
+
+		// Check if the request was successful
+		if (!res.IsSuccessStatusCode)
+		{
+			throw new HttpRequestException($"Request to CORE API failed with status code: {res.StatusCode}");
+		}
+
+		// Return JWT token from core
+		return res.ToString();
+		*/
+		return "Super-duper valid JWT from core";
 	}
 }

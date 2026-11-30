@@ -120,5 +120,4 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 
 		return coreRes[0];
 	}
-
 }

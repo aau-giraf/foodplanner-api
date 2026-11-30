@@ -1,6 +1,8 @@
 using Infisical.Sdk;
 using Infisical.Sdk.Model;
 using Microsoft.Extensions.Configuration;
+using FoodplannerServices.ExternalApi;
+using FoodplannerModels.Account;
 
 namespace FoodplannerServices.Secret;
 
