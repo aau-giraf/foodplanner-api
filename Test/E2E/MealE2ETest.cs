@@ -81,11 +81,10 @@ public class MealE2ETest : IDisposable
         // Arrange
         //meal info
         string name = "E2E_Update_Original_Meal";
-        int userId = UserId;
         DateOnly date = new DateOnly(2026, 11, 2);
         bool template = false;
 
-        var id = await testData.InsertTestMealAsync(name, userId, date, template);
+        var id = await testData.InsertTestMealAsync(name, UserId, date, template);
 
         var meal = new Meal
         {
@@ -141,11 +140,10 @@ public class MealE2ETest : IDisposable
         // Arrange
         //meal info
         string name = "E2E_Delete_Meal";
-        int userId = UserId;
         DateOnly date = new DateOnly(2026, 11, 2);
         bool template = false;
 
-        var id = await testData.InsertTestMealAsync(name, userId, date, template);
+        var id = await testData.InsertTestMealAsync(name, UserId, date, template);
         
 
         try
@@ -160,7 +158,7 @@ public class MealE2ETest : IDisposable
             Assert.NotNull(deletedMeal);
             Assert.Equal(id, deletedMeal.Id);
             Assert.Equal(name, deletedMeal.Name);
-            Assert.Equal(userId, deletedMeal.User_id);
+            Assert.Equal(UserId, deletedMeal.User_id);
             Assert.Equal(date, deletedMeal.Date);
             Assert.Equal(template, deletedMeal.Template);
             Assert.Null(deletedMeal.Image_id);

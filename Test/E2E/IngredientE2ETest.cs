@@ -76,4 +76,57 @@ public class IngredientE2ETest : IDisposable
             await testData.DeleteTestIngredientByNameAsync(ingredient.Name);
         }
     }
+
+
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Update_UpdateIngredient()
+    {
+        // Arrange
+        //Ingredient info
+        string name = "E2E_Update_Original_Ingredient";
+
+        var id = await testData.InsertTestIngredientAsync(name, UserId);
+
+        var ingredient = new Ingredient
+        {
+            Id = id,
+            Name = "E2E_Update_Modified_Ingredient",
+            User_id = UserId,
+            Image_id = null,
+            Is_stock_img = false
+        };
+
+        try
+        {
+            // Act
+            using var response = await client.PutAsJsonAsync("/api/Ingredients/Update", ingredient);
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var updatedIngredient = await response.Content.ReadFromJsonAsync<Ingredient>();
+
+            Assert.NotNull(updatedIngredient);
+            Assert.Equal(id, updatedIngredient.Id);
+            Assert.Equal(ingredient.Name, updatedIngredient.Name);
+            Assert.Equal(ingredient.User_id, updatedIngredient.User_id);
+            Assert.Null(updatedIngredient.Image_id);
+            Assert.Equal(ingredient.Is_stock_img, updatedIngredient.Is_stock_img);
+
+            // Assert persisted database data
+            var stored = await testData.GetStoredIngredientAsync(id);
+
+            Assert.NotNull(stored);
+            Assert.Equal(id, stored.Value.Id);
+            Assert.Equal(ingredient.User_id, stored.Value.UserId);
+            Assert.Equal(ingredient.Name, stored.Value.Name);
+            Assert.True(stored.Value.ImageIdIsNull);
+        }
+        finally
+        {
+            // Cleanup
+            await testData.DeleteTestIngredientByNameAsync(name);
+            await testData.DeleteTestIngredientByNameAsync(ingredient.Name);
+        }
+    }
 }
