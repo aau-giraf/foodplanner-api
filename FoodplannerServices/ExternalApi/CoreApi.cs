@@ -1,3 +1,6 @@
+using System.Text;
+using System.Linq;
+using System.Collections.Generic;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using FoodplannerModels.Interfaces.ExternalApi;
@@ -10,8 +13,31 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 	private readonly string BASE_URL = configuration["Infisical:CORE_BASE_URL"]
 		?? throw new InvalidOperationException("CORE base URL is missing.");
 
-	public async Task<List<string>> GetImages(List<string> imageIds) {
-		return new List<string> {"hello"};
+	public async Task<List<string>> GetImages(GetImageDTO images) {
+		using StringContent jsonContent = new(
+			JsonSerializer.Serialize(images.ImageIds),
+			Encoding.UTF8,
+			"application/json"
+		);
+
+		string url = $"{BASE_URL}/images?" + string.Join("&", "token=" + images.CoreJWT);
+        using HttpResponseMessage res = await httpClient.PostAsync(url, jsonContent);
+		
+		// Response statuscode shuld be between 200-299
+		if (!res.IsSuccessStatusCode)
+		{
+			throw new HttpRequestException($"Request to CORE API failed with status code: {res.StatusCode}");
+		}
+		string resBody = await res.Content.ReadAsStringAsync();
+        using JsonDocument data = JsonDocument.Parse(resBody);
+
+		// Insert eact image response in a list
+		return data.RootElement
+			.GetProperty("images")
+			.EnumerateArray()
+			.Select(x => x.GetString())
+			.Where(x => x != null)
+			.ToList();
 	}
 
 	public async Task<string> DeleteImage(DeleteImageDTO deleteImageDTO) {

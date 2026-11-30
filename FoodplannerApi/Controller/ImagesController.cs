@@ -199,13 +199,14 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 	[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
 	public async Task<IActionResult> CreateAiImage([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAiImageDTO req)
 	{
+		string coreJWT = "";
 		// Retrieve UserId from the JWT token
 		var idString = authService.RetrieveIdFromJwtToken(token);
 		if (!int.TryParse(idString, out int userId))
 		{
 			return BadRequest(new ErrorResponseDTO {Message = ["Invalid user ID"]});
 		}
-		var image = await foodImageService.CreateAiImage(userId, req.Prompt);
+		var image = await foodImageService.CreateAiImage(userId, coreJWT, req.Prompt);
 		if (image == null)
 		{
 			return BadRequest(new ErrorResponseDTO {Message = ["Image creation failed"]});
