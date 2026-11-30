@@ -145,4 +145,65 @@ public class SubingredientE2ETest : IDisposable
             await testData.DeleteTestIngredientByNameAsync(name_child_updated);
         }
     }
+
+
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Delete_DeleteSubIngredient()
+    {
+        // Arrange
+        string name_parent = "ingredient_parent_Delete";
+        string name_child = "ingredient_child_Delete";
+        int id_parent = 0;
+        int id_child = 0;
+
+        try
+        {
+            // insert ingredients
+            id_parent = await testData.InsertTestIngredientAsync(name_parent, UserId);
+            id_child = await testData.InsertTestIngredientAsync(name_child, UserId);
+
+            await testData.InsertTestSubIngredientAsync(id_parent,id_child,1);
+
+            var subingredient = new SubIngredient
+            {
+                Parent_id = id_parent,
+                Child_id = id_child,
+                order_no = 1
+            };
+
+            // Act
+            using var request = new HttpRequestMessage(HttpMethod.Delete, "/api/SubIngredients/Delete")
+            {
+                Content = JsonContent.Create(subingredient)
+            };
+            // Assert HTTP response
+            using var response = await client.SendAsync(request);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var result = await response.Content.ReadFromJsonAsync<int>();
+
+            Assert.Equal(1, result);
+
+            // Assert persisted database data
+            var stored = await testData.GetStoredSubIngredientAsync(id_parent, id_child);
+            Assert.Null(stored);
+            
+            // Assert that both ingredients still exist
+            Assert.NotNull(await testData.GetStoredIngredientAsync(id_parent));
+            Assert.NotNull(await testData.GetStoredIngredientAsync(id_child));
+
+        }
+        finally
+        {
+            // Cleanup
+            if (id_parent > 0 && id_child > 0)
+            {
+                await testData.DeleteTestSubIngredientAsync(id_parent, id_child);
+            }
+
+            await testData.DeleteTestIngredientByNameAsync(name_parent);
+            await testData.DeleteTestIngredientByNameAsync(name_child);
+        }
+    }
 }
