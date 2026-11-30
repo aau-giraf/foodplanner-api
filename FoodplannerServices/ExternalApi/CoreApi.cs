@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using FoodplannerModels.Interfaces.ExternalApi;
 using FoodplannerModels.DTOs.ExternalApi.Ai;
 using FoodplannerModels.Account;
-using System.Reflection.Metadata;
 
 namespace FoodplannerServices.ExternalApi;
 
@@ -69,7 +68,7 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 	public async Task<string> LoginCore(LoginDTO loginDTO)
 	{
 		// Code is currently commented out, as it requires an active connection to CORE.
-		// NOTE: CORE uses username instead og email, so systems do not work together yet.
+		// NOTE: CORE uses username instead of email, so unusable in production untill migration.
 		/*
 		// Generate request body
 		using StringContent jsonContent = new(
@@ -91,8 +90,17 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 			throw new HttpRequestException($"Request to CORE API failed with status code: {res.StatusCode}");
 		}
 
-		// Return JWT token from core
-		return res.ToString();
+		// Extract JWT from cookie
+		var cookieHeader = res.Headers.GetValues("Set-Cookie");
+		var jwtCookie = cookieHeader.FirstOrDefault(cookie => cookie.StartsWith("jwt="));
+		if (jwtCookie == null)
+		{
+			throw new HttpRequestException("CORE API did not return a JWT cookie.");
+		}
+
+		// Isolate string and return
+		string jwt = jwtCookie.Split(';')[0].Substring("jwt=".Length);
+		return jwt;
 		*/
 		return "Super-duper valid JWT from core";
 	}
