@@ -110,7 +110,53 @@ public class E2ETestDataFunctions
 
 
     // Subingredient helper functions
+    // Inserts subingredient test data directly into PostgreSQL
+    public async Task InsertTestSubIngredientAsync(int parentId, int childId, int orderNo)
+    {
+        await using var connection = connectionFactory.Create();
+        await connection.OpenAsync();
 
+        await using var command = new NpgsqlCommand("INSERT INTO subingredient (parent_id, child_id, order_no) VALUES (@parentId, @childId, @orderNo)",connection);
+
+        command.Parameters.AddWithValue("parentId", parentId);
+        command.Parameters.AddWithValue("childId", childId);
+        command.Parameters.AddWithValue("orderNo", orderNo);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+    // Reads persisted subingredient data directly from PostgreSQL
+    public async Task<(int ParentId, int ChildId, int OrderNo)?> GetStoredSubIngredientAsync(int parentId, int childId)
+    {
+        await using var connection = connectionFactory.Create();
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand("SELECT parent_id, child_id, order_no FROM subingredient WHERE parent_id = @parentId AND child_id = @childId",connection);
+
+        command.Parameters.AddWithValue("parentId", parentId);
+        command.Parameters.AddWithValue("childId", childId);
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        if (!await reader.ReadAsync())
+            return null;
+
+        return (reader.GetInt32(0),reader.GetInt32(1),reader.GetInt32(2));
+    }
+
+    // Removes subingredient test data directly from PostgreSQL
+    public async Task DeleteTestSubIngredientAsync(int parentId, int childId)
+    {
+        await using var connection = connectionFactory.Create();
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand("DELETE FROM subingredient WHERE parent_id = @parentId AND child_id = @childId",connection);
+
+        command.Parameters.AddWithValue("parentId", parentId);
+        command.Parameters.AddWithValue("childId", childId);
+
+        await command.ExecuteNonQueryAsync();
+    }
 
     // Packed helper functions
 
