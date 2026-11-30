@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Net.Http.Headers;
 using Microsoft.Extensions.Configuration;
 using FoodplannerModels.Interfaces.ExternalApi;
 using FoodplannerModels.DTOs.ExternalApi.Ai;
