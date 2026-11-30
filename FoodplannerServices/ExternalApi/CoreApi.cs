@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using FoodplannerModels.Interfaces.ExternalApi;
 using FoodplannerModels.DTOs.ExternalApi.Ai;
 using FoodplannerModels.Account;
+using System.Reflection.Metadata;
 
 namespace FoodplannerServices.ExternalApi;
 
@@ -51,11 +52,8 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 		);
 
 		// Send request to CORES's API
-		string url = $"{BASE_URL}/delete-image";
-		using HttpResponseMessage res = await httpClient.PostAsync(
-			url, 
-			jsonContent
-		);
+		string url = $"{BASE_URL}/images/{deleteImageDTO.ImageId}" + string.Join("&", "token=" + deleteImageDTO.CoreJWT);
+		using HttpResponseMessage res = await httpClient.PostAsync( url, jsonContent );
 
 		// Check if the request was successful
 		if (!res.IsSuccessStatusCode)
@@ -67,9 +65,11 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 		return "deleted image with UUID: " + deleteImageDTO.ImageId;
 	}
 
+	// Login to GIRAF CORE to recieve a JWT from them
 	public async Task<string> LoginCore(LoginDTO loginDTO)
 	{
-		// Code is currently commented out, as it requires an active connection to CORE
+		// Code is currently commented out, as it requires an active connection to CORE.
+		// NOTE: CORE uses username instead og email, so systems do not work together yet.
 		/*
 		// Generate request body
 		using StringContent jsonContent = new(
@@ -79,7 +79,7 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 		);
 
 		// Send request to CORES's API
-		string url = $"{BASE_URL}/login";
+		string url = $"{BASE_URL}/users/login";
 		using HttpResponseMessage res = await httpClient.PostAsync(
 			url, 
 			jsonContent
