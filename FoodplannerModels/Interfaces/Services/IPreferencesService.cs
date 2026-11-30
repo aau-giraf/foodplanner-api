@@ -10,4 +10,6 @@ public interface IPreferencesService
     Task<IEnumerable<PreferenceDTO>> GetPreferencesByChildIdAsync(int id);
 
     Task<IEnumerable<Preference>> RecommendRetryAsync(int childId);
+
+    Task<int> DeletePreferencesAsync(int preferenceId);
 }

@@ -5,7 +5,7 @@ using FoodplannerModels.Preferences;
 
 namespace FoodplannerServices.Account;
 
-public class PreferenceService(IPreferencesRepository preferencesRepository) : IPreferencesService
+public class PreferencsService(IPreferencesRepository preferencesRepository) : IPreferencesService
 {
     // Method for creating a preference
     // Returns a preference with an ID
@@ -45,6 +45,13 @@ public class PreferenceService(IPreferencesRepository preferencesRepository) : I
         {
             throw new Exception($"Error retrieving preferences with child ID {id}: {exception.Message}", exception);
         }
+    }
+
+    
+
+        public async Task<int> DeletePreferencesAsync(int preferenceId)
+    {
+        return await preferencesRepository.DeleteAsync(preferenceId);
     }
     
 }

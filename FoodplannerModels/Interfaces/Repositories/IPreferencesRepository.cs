@@ -7,7 +7,7 @@ public interface IPreferencesRepository
 
     Task<int> UpdateAsync(Preference entity);
 
-    Task<int> DeleteAsync(Preference entity);
+    Task<int> DeleteAsync(int preferenceId);
 
     Task<IEnumerable<PreferenceDTO>> GetPreferencesByChildIdAsync(int id);
 

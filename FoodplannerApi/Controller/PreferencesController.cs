@@ -80,4 +80,21 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
 
         return Ok(id);
     }
+
+    // URL: api/Preferences/DeletePreferencesAsync/{id}
+    // Deletes a preferences with given ID.
+    // Returns 200 OK when successful, or 400 Bad Request if the input is invalid
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Parent, Teacher")]
+    [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeletePreferencesAsync([FromBody] int preferenceId)
+    {
+        var result = await preferencesService.DeletePreferencesAsync(preferenceId);
+        if (result > 0)
+        {
+            return Ok(result);
+        }
+        return NotFound(); 
+    }
 }

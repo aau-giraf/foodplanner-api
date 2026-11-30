@@ -83,4 +83,10 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
             Limit = limit
         });
     }
+
+    public async Task<int> DeleteAsync(int id)
+    {
+        var sql = "DELETE FROM preferences WHERE id = @id";
+        return await executor.ExecuteAsync(sql, new {Id = id});
+    }
 }
