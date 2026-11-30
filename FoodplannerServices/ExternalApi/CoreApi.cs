@@ -1,6 +1,4 @@
 using System.Text;
-using System.Linq;
-using System.Collections.Generic;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using FoodplannerModels.Interfaces.ExternalApi;
@@ -42,6 +40,7 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 			.ToList();
 	}
 
+	// Deletes an AI generated image
 	public async Task<string> DeleteImage(DeleteImageDTO deleteImageDTO)
 	{
 		// Generate request body
