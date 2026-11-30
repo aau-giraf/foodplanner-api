@@ -8,4 +8,5 @@ public interface IAuthService
     string RetrieveIdFromJwtToken(string token);
     string RetrieveIdFromJwtTokenNoBearer(string token);
     string RetrieveRoleFromJwtToken(string token);
+    string RetrieveCoreTokenFromJwtToken(string token);
 }

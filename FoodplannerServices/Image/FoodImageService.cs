@@ -100,7 +100,7 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 			CoreJWT = coreToken,
 			ImageIds = new List<string> {imageId}
 		};
-		List<string> coreRes = null;
+		List<string>? coreRes = null;
 		for (int i = 0; i < 5; i++)
 		{
 			await Task.Delay(1000);
