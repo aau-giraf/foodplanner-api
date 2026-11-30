@@ -52,6 +52,18 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
         public async Task<int> DeletePreferencesAsync(int preferenceId)
     {
         return await preferencesRepository.DeleteAsync(preferenceId);
+    // Retrieves a flist of preferences from a rating string 
+    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
+    {
+        try
+        {
+            var preferences = await preferencesRepository.GetPreferencesFromRatingAsync(rating);
+            return preferences;
+        }
+        catch (Exception exception)
+        {
+            throw new Exception($"Error retrieving preferences with rating \"{rating}\": {exception.Message}", exception);
+        }
     }
     
 }

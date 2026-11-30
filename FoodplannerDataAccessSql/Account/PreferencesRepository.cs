@@ -89,4 +89,11 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
         var sql = "DELETE FROM preferences WHERE id = @id";
         return await executor.ExecuteAsync(sql, new {Id = id});
     }
+    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
+    {
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating";
+        return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating});
+    }
+    
+    
 }
