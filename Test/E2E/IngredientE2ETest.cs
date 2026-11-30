@@ -1,0 +1,79 @@
+using System.Net;
+using System.Net.Http.Json;
+using FoodplannerModels.Lunchbox;
+using FoodplannerModels.DTOs.Food;
+
+namespace Test.E2E;
+
+[Collection("E2EDatabase")]
+public class IngredientE2ETest : IDisposable
+{
+    private readonly E2ETestDataFunctions testData;
+    private readonly HttpClient client;
+    private const int UserId = 12345;
+
+    public IngredientE2ETest(
+        DatabaseFixture fixture,
+        E2EWebApplicationFactory factory)
+    {
+        testData = new E2ETestDataFunctions(fixture.ConnectionFactory);
+        client = TestAuthentication.CreateAuthenticatedClient(factory, UserId);
+    }
+
+    public void Dispose()
+    {
+        client.Dispose();
+    }
+
+
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Create_CreateIngredient()
+    {
+        // Arrange
+        var ingredient = new Ingredient
+        {
+            Id = 0,
+            Name = "E2E_Create_Ingredient",
+            User_id = UserId,
+            Image_id = null,
+            Is_stock_img = false
+        };
+
+        var request = new CreateIngredientRequestDTO
+        {
+            Ingredient = ingredient,
+            CategoryIds = []
+        };
+
+        try
+        {
+            // Act
+            using var response = await client.PostAsJsonAsync("/api/Ingredients/Create", request);
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+            var createdIngredient = await response.Content.ReadFromJsonAsync<Ingredient>();
+
+            Assert.NotNull(createdIngredient);
+            Assert.True(createdIngredient.Id > 0);
+            Assert.Equal(ingredient.Name, createdIngredient.Name);
+            Assert.Equal(UserId, createdIngredient.User_id);
+            Assert.Null(createdIngredient.Image_id);
+
+            // Assert persisted database data
+            var stored = await testData.GetStoredIngredientAsync(createdIngredient.Id);
+
+            Assert.NotNull(stored);
+            Assert.Equal(createdIngredient.Id, stored.Value.Id);
+            Assert.Equal(UserId, stored.Value.UserId);
+            Assert.Equal(ingredient.Name, stored.Value.Name);
+            Assert.True(stored.Value.ImageIdIsNull);
+        }
+        finally
+        {
+            // Cleanup
+            await testData.DeleteTestIngredientByNameAsync(ingredient.Name);
+        }
+    }
+}
