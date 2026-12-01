@@ -413,7 +413,7 @@ public class MealsServiceTests
         {
             Meal_id = mealId,
             Ingredient_id = ingredientId,
-            Order_no = orderNo
+            order_no = orderNo
         };
     }
 

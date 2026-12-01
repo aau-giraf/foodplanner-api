@@ -51,8 +51,8 @@ public class MealsServiceTests
         };
         var packed = new List<Packed>
         {
-            new Packed {Meal_id = 1, Ingredient_id = 1, Order_no = 1 },
-            new Packed {Meal_id = 1, Ingredient_id = 2, Order_no = 2 }
+            new Packed {Meal_id = 1, Ingredient_id = 1, order_no = 1 },
+            new Packed {Meal_id = 1, Ingredient_id = 2, order_no = 2 }
         };
         var ingredients = new List<Ingredient>
         {
@@ -359,12 +359,12 @@ public class MealsServiceTests
         };
         var packed1 = new List<Packed>
         {
-            new Packed {Meal_id = 1, Ingredient_id = 1, Order_no = 1 },
-            new Packed {Meal_id = 1, Ingredient_id = 2, Order_no = 2 }
+            new Packed {Meal_id = 1, Ingredient_id = 1, order_no = 1 },
+            new Packed {Meal_id = 1, Ingredient_id = 2, order_no = 2 }
         };
         var packed2 = new List<Packed>
         {
-            new Packed {Meal_id = 2, Ingredient_id = 1, Order_no = 1 }
+            new Packed {Meal_id = 2, Ingredient_id = 1, order_no = 1 }
         };
         var Cheese = new Ingredient { Id = 1, Name = "Cheese", User_id = 1};
         var Tomato = new Ingredient { Id = 2, Name = "Tomato", User_id = 1};
@@ -415,12 +415,12 @@ public class MealsServiceTests
         };
         var packed1 = new List<Packed>
         {
-            new Packed {Meal_id = 1, Ingredient_id = 1, Order_no = 1 },
-            new Packed {Meal_id = 1, Ingredient_id = 2, Order_no = 2 }
+            new Packed {Meal_id = 1, Ingredient_id = 1, order_no = 1 },
+            new Packed {Meal_id = 1, Ingredient_id = 2, order_no = 2 }
         };
         var packed2 = new List<Packed>
         {
-            new Packed {Meal_id = 2, Ingredient_id = 1, Order_no = 1 }
+            new Packed {Meal_id = 2, Ingredient_id = 1, order_no = 1 }
         };
         var Cheese = new Ingredient { Id = 1, Name = "Cheese", User_id = 1};
         var Tomato = new Ingredient { Id = 2, Name = "Tomato", User_id = 1};
@@ -465,12 +465,12 @@ public class MealsServiceTests
         };
         var packed1 = new List<Packed>
         {
-            new Packed {Meal_id = 1, Ingredient_id = 1, Order_no = 1 },
-            new Packed {Meal_id = 1, Ingredient_id = 2, Order_no = 2 }
+            new Packed {Meal_id = 1, Ingredient_id = 1, order_no = 1 },
+            new Packed {Meal_id = 1, Ingredient_id = 2, order_no = 2 }
         };
         var packed2 = new List<Packed>
         {
-            new Packed {Meal_id = 2, Ingredient_id = 1, Order_no = 1 }
+            new Packed {Meal_id = 2, Ingredient_id = 1, order_no = 1 }
         };
         var Cheese = new Ingredient { Id = 1, Name = "Cheese", User_id = 1};
         var Tomato = new Ingredient { Id = 2, Name = "Tomato", User_id = 1};

@@ -49,12 +49,12 @@ public class SubIngredientTests
             Assert.Contains(result, s =>
                 s.Parent_id == parentId1 &&
                 s.Child_id == childId1 &&
-                s.Order_no == 1);
+                s.order_no == 1);
 
             Assert.Contains(result, s =>
                 s.Parent_id == parentId1 &&
                 s.Child_id == childId2 &&
-                s.Order_no == 2);
+                s.order_no == 2);
 
             Assert.DoesNotContain(result, s =>
                 s.Parent_id == parentId2);
@@ -83,7 +83,7 @@ public class SubIngredientTests
             {
                 Parent_id = parentId,
                 Child_id = childId,
-                Order_no = 1
+                order_no = 1
             };
 
             // Act
@@ -132,14 +132,14 @@ public class SubIngredientTests
             {
                 Parent_id = oldParentId,
                 Child_id = oldChildId,
-                Order_no = 1
+                order_no = 1
             };
 
             var updatedSubIngredient = new SubIngredient
             {
                 Parent_id = newParentId,
                 Child_id = newChildId,
-                Order_no = 5
+                order_no = 5
             };
 
             // Act
@@ -201,13 +201,13 @@ public class SubIngredientTests
             Assert.Equal(3, result.Count);
 
             Assert.Equal(childId2, result[0].Child_id);
-            Assert.Equal(1, result[0].Order_no);
+            Assert.Equal(1, result[0].order_no);
 
             Assert.Equal(childId3, result[1].Child_id);
-            Assert.Equal(2, result[1].Order_no);
+            Assert.Equal(2, result[1].order_no);
 
             Assert.Equal(childId1, result[2].Child_id);
-            Assert.Equal(3, result[2].Order_no);
+            Assert.Equal(3, result[2].order_no);
         }
         finally
         {
@@ -233,7 +233,7 @@ public class SubIngredientTests
             {
                 Parent_id = parentId,
                 Child_id = childId1,
-                Order_no = 1
+                order_no = 1
             };
 
             // Act
@@ -285,7 +285,7 @@ public class SubIngredientTests
         await connection.OpenAsync();
 
         await using var command = new NpgsqlCommand(
-            "INSERT INTO subingredient (parent_id, child_id, Order_no) " +
+            "INSERT INTO subingredient (parent_id, child_id, order_no) " +
             "VALUES (@parentId, @childId, @orderNo)",
             connection);
 
@@ -303,7 +303,7 @@ public class SubIngredientTests
         await connection.OpenAsync();
 
         await using var command = new NpgsqlCommand(
-            "SELECT parent_id, child_id, Order_no " +
+            "SELECT parent_id, child_id, order_no " +
             "FROM subingredient " +
             "WHERE parent_id = @parentId AND child_id = @childId",
             connection);

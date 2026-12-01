@@ -27,7 +27,7 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
     {
         Ingredient_id = 1,
         Meal_id = 1,
-        Order_no = 1
+        order_no = 1
     };
 
     mockPackedService
@@ -52,7 +52,7 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
     public async Task Create_ReturnsCreatedAtActionResult_WhenPackedIngredientIsNotCreated()
     {
         // Arrange
-        var packedIngredient = new Packed { Ingredient_id = 1, Meal_id = 1, Order_no = 1 };
+        var packedIngredient = new Packed { Ingredient_id = 1, Meal_id = 1, order_no = 1 };
         mockPackedService.Setup(service => service.CreatePackedAsync(packedIngredient)).ReturnsAsync(0);
 
         // Act
@@ -68,17 +68,17 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
     public async Task Update_ReturnsOkObjectResult_WhenPackedIngredientIsUpdated()
     {
         // Arrange
-        var oldPacked = new Packed { Ingredient_id = 1, Meal_id = 1, Order_no = 0 };
-        var newPacked = new Packed { Ingredient_id = 1, Meal_id = 1, Order_no = 2 };
+        var oldPacked = new Packed { Ingredient_id = 1, Meal_id = 1, order_no = 0 };
+        var newPacked = new Packed { Ingredient_id = 1, Meal_id = 1, order_no = 2 };
         mockPackedService.Setup(service => service.UpdatePackedAsync(
             It.Is<Packed>(p =>
                 p.Ingredient_id == oldPacked.Ingredient_id &&
                 p.Meal_id == oldPacked.Meal_id &&
-                p.Order_no == oldPacked.Order_no),
+                p.order_no == oldPacked.order_no),
             It.Is<Packed>(p =>
                 p.Ingredient_id == newPacked.Ingredient_id &&
                 p.Meal_id == newPacked.Meal_id &&
-                p.Order_no == newPacked.Order_no)))
+                p.order_no == newPacked.order_no)))
             .ReturnsAsync(1);
 
         // Act
@@ -90,11 +90,11 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
             It.Is<Packed>(p =>
                 p.Ingredient_id == 1 &&
                 p.Meal_id == 1 &&
-                p.Order_no == 0),
+                p.order_no == 0),
             It.Is<Packed>(p =>
                 p.Ingredient_id == 1 &&
                 p.Meal_id == 1 &&
-                p.Order_no == 2)),
+                p.order_no == 2)),
             Times.Once);
     }
 
@@ -103,17 +103,17 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
     public async Task Update_ReturnsBadRequest_WhenPackedIngredientIsNotUpdated()
     {
         // Arrange
-        var oldPacked = new Packed { Ingredient_id = 1, Meal_id = 1, Order_no = 0 };
-        var newPacked = new Packed { Ingredient_id = 1, Meal_id = 1, Order_no = 2 };
+        var oldPacked = new Packed { Ingredient_id = 1, Meal_id = 1, order_no = 0 };
+        var newPacked = new Packed { Ingredient_id = 1, Meal_id = 1, order_no = 2 };
         mockPackedService.Setup(service => service.UpdatePackedAsync(
             It.Is<Packed>(p =>
                 p.Ingredient_id == oldPacked.Ingredient_id &&
                 p.Meal_id == oldPacked.Meal_id &&
-                p.Order_no == oldPacked.Order_no),
+                p.order_no == oldPacked.order_no),
             It.Is<Packed>(p =>
                 p.Ingredient_id == newPacked.Ingredient_id &&
                 p.Meal_id == newPacked.Meal_id &&
-                p.Order_no == newPacked.Order_no)))
+                p.order_no == newPacked.order_no)))
             .ReturnsAsync(0);
 
         // Act
@@ -125,11 +125,11 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
             It.Is<Packed>(p =>
                 p.Ingredient_id == 1 &&
                 p.Meal_id == 1 &&
-                p.Order_no == 0),
+                p.order_no == 0),
             It.Is<Packed>(p =>
                 p.Ingredient_id == 1 &&
                 p.Meal_id == 1 &&
-                p.Order_no == 2)),
+                p.order_no == 2)),
             Times.Once);
     }
 
@@ -138,7 +138,7 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
     public async Task Delete_ReturnsOkObjectResult_WhenPackedIngredientDoesExist()
     {
         // Arrange
-        var packedIngredient = new Packed { Ingredient_id = 1, Meal_id = 1, Order_no = 1 };
+        var packedIngredient = new Packed { Ingredient_id = 1, Meal_id = 1, order_no = 1 };
         mockPackedService.Setup(service => service.DeletePackedAsync(packedIngredient)).ReturnsAsync(1);
 
         // Act
@@ -154,7 +154,7 @@ public async Task Create_ReturnsCreatedResult_WhenPackedIngredientIsCreated()
     public async Task Delete_ReturnsNotFoundResult_WhenPackedIngredientDoesNotExist()
     {
         // Arrange
-        var packedIngredient = new Packed { Ingredient_id = 1, Meal_id = 1, Order_no = 1 };
+        var packedIngredient = new Packed { Ingredient_id = 1, Meal_id = 1, order_no = 1 };
         mockPackedService.Setup(service => service.DeletePackedAsync(packedIngredient)).ReturnsAsync(0);
 
         // Act

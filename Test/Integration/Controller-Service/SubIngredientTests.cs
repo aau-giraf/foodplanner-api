@@ -42,7 +42,7 @@ public class SubIngredientsTests
 
         Assert.Equal(expected.Parent_id, subIngredient.Parent_id);
         Assert.Equal(expected.Child_id, subIngredient.Child_id);
-        Assert.Equal(expected.Order_no, subIngredient.Order_no);
+        Assert.Equal(expected.order_no, subIngredient.order_no);
 
         mockRepository.Verify(r => r.GetAllByParentIdAsync(parentId), Times.Once);
     }
@@ -83,7 +83,7 @@ public class SubIngredientsTests
         int childId = 4;
         var updated = CreateSubIngredient(userId, childId, 1);
 
-        mockRepository.Setup(r => r.UpdateAsync(It.Is<SubIngredient>(s =>s.Parent_id == userId && s.Child_id == childId && s.Order_no == 0),updated)).ReturnsAsync(1);
+        mockRepository.Setup(r => r.UpdateAsync(It.Is<SubIngredient>(s =>s.Parent_id == userId && s.Child_id == childId && s.order_no == 0),updated)).ReturnsAsync(1);
 
         // Act
         var result = await controller.Update(updated, userId, childId);
@@ -98,7 +98,7 @@ public class SubIngredientsTests
             It.Is<SubIngredient>(s =>
                 s.Parent_id == userId &&
                 s.Child_id == childId &&
-                s.Order_no == 0),
+                s.order_no == 0),
             updated), Times.Once);
     }
 
@@ -132,7 +132,7 @@ public class SubIngredientsTests
         {
             Parent_id = parentId,
             Child_id = childId,
-            Order_no = orderNo
+            order_no = orderNo
         };
     }
 }
