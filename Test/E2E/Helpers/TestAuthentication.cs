@@ -9,7 +9,7 @@ namespace Test.E2E;
 
 public static class TestAuthentication
 {
-    public static HttpClient CreateAuthenticatedClient(E2EWebApplicationFactory factory, int userId, UserRole role = UserRole.Parent)
+    public static HttpClient CreateAuthenticatedClient(WebApplicationFactory factory, int userId, UserRole role = UserRole.Parent)
     {
         // Retrieve the authentication service from the API
         var authService = factory.Services.GetRequiredService<IAuthService>();

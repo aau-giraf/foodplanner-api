@@ -4,18 +4,18 @@ using FoodplannerModels.Lunchbox;
 
 namespace Test.E2E;
 
-[Collection("E2EDatabase")]
-public class SubingredientE2ETest : IDisposable
+[Collection("Database")]
+public class SubingredientTest : IDisposable
 {
-    private readonly E2ETestDataFunctions testData;
+    private readonly TestDataFunctions testData;
     private readonly HttpClient client;
     private const int UserId = 12345;
 
-    public SubingredientE2ETest(
+    public SubingredientTest(
         DatabaseFixture fixture,
-        E2EWebApplicationFactory factory)
+        WebApplicationFactory factory)
     {
-        testData = new E2ETestDataFunctions(fixture.ConnectionFactory);
+        testData = new TestDataFunctions(fixture.ConnectionFactory);
         client = TestAuthentication.CreateAuthenticatedClient(factory, UserId);
     }
 

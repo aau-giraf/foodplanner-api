@@ -4,18 +4,18 @@ using FoodplannerModels.Lunchbox;
 
 namespace Test.E2E;
 
-[Collection("E2EDatabase")]
-public class MealE2ETest : IDisposable
+[Collection("Database")]
+public class MealTest : IDisposable
 {
-    private readonly E2ETestDataFunctions testData;
+    private readonly TestDataFunctions testData;
     private readonly HttpClient client;
     private const int UserId = 12345;
 
-    public MealE2ETest(
+    public MealTest(
         DatabaseFixture fixture,
-        E2EWebApplicationFactory factory)
+        WebApplicationFactory factory)
     {
-        testData = new E2ETestDataFunctions(fixture.ConnectionFactory);
+        testData = new TestDataFunctions(fixture.ConnectionFactory);
         client = TestAuthentication.CreateAuthenticatedClient(factory, UserId);
     }
 
@@ -29,6 +29,8 @@ public class MealE2ETest : IDisposable
     public async Task Create_CreateMeal()
     {
         // Arrange
+
+        //create meal object
         var meal = new MealCreateDTO
         {
             Name = "E2E_Create_Meal",
@@ -84,8 +86,10 @@ public class MealE2ETest : IDisposable
         DateOnly date = new DateOnly(2026, 11, 2);
         bool template = false;
 
+        //insert meal manually in test db
         var id = await testData.InsertTestMealAsync(name, UserId, date, template);
 
+        //create meal object
         var meal = new Meal
         {
             Id = id,
@@ -143,6 +147,7 @@ public class MealE2ETest : IDisposable
         DateOnly date = new DateOnly(2026, 11, 2);
         bool template = false;
 
+        //insert manually meal in test db
         var id = await testData.InsertTestMealAsync(name, UserId, date, template);
         
 

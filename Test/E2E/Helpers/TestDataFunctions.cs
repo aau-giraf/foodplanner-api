@@ -3,11 +3,11 @@ using Npgsql;
 
 namespace Test.E2E;
 
-public class E2ETestDataFunctions
+public class TestDataFunctions
 {
     private readonly PostgreSQLConnectionFactory connectionFactory;
 
-    public E2ETestDataFunctions(PostgreSQLConnectionFactory connectionFactory)
+    public TestDataFunctions(PostgreSQLConnectionFactory connectionFactory)
     {
         this.connectionFactory = connectionFactory;
     }

@@ -5,18 +5,18 @@ using FoodplannerModels.DTOs.Food;
 
 namespace Test.E2E;
 
-[Collection("E2EDatabase")]
-public class IngredientE2ETest : IDisposable
+[Collection("Database")]
+public class IngredientTest : IDisposable
 {
-    private readonly E2ETestDataFunctions testData;
+    private readonly TestDataFunctions testData;
     private readonly HttpClient client;
     private const int UserId = 12345;
 
-    public IngredientE2ETest(
+    public IngredientTest(
         DatabaseFixture fixture,
-        E2EWebApplicationFactory factory)
+        WebApplicationFactory factory)
     {
-        testData = new E2ETestDataFunctions(fixture.ConnectionFactory);
+        testData = new TestDataFunctions(fixture.ConnectionFactory);
         client = TestAuthentication.CreateAuthenticatedClient(factory, UserId);
     }
 
@@ -31,6 +31,7 @@ public class IngredientE2ETest : IDisposable
     public async Task Create_CreateIngredient()
     {
         // Arrange
+        //create ingredient object
         var ingredient = new Ingredient
         {
             Id = 0,
@@ -40,6 +41,7 @@ public class IngredientE2ETest : IDisposable
             Is_stock_img = false
         };
 
+        //Create ingredient request dto with empty category string
         var request = new CreateIngredientRequestDTO
         {
             Ingredient = ingredient,
@@ -53,6 +55,7 @@ public class IngredientE2ETest : IDisposable
             // Assert HTTP response
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
+            //read information of the created ingredient, and asserting values
             var createdIngredient = await response.Content.ReadFromJsonAsync<Ingredient>();
 
             Assert.NotNull(createdIngredient);
@@ -86,8 +89,10 @@ public class IngredientE2ETest : IDisposable
         //Ingredient info
         string name = "E2E_Update_Original_Ingredient";
 
+        //manually insert ingredient in test db
         var id = await testData.InsertTestIngredientAsync(name, UserId);
 
+        //create ingredient object
         var ingredient = new Ingredient
         {
             Id = id,
@@ -138,6 +143,7 @@ public class IngredientE2ETest : IDisposable
         //Ingredient info
         string name = "E2E_Delete_Ingredient";
 
+        //manually insert ingredient in test db
         var id = await testData.InsertTestIngredientAsync(name, UserId);
 
         try
