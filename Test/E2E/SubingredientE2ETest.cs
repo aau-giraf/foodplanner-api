@@ -44,7 +44,7 @@ public class SubingredientE2ETest : IDisposable
             {
                 Parent_id = id_parent,
                 Child_id = id_child,
-                order_no = 1
+                Order_no = 1
             };
             // Act
             using var response = await client.PostAsJsonAsync("/api/SubIngredients/Create", subingredient);
@@ -61,7 +61,7 @@ public class SubingredientE2ETest : IDisposable
             Assert.NotNull(stored);
             Assert.Equal(subingredient.Parent_id, stored.Value.ParentId);
             Assert.Equal(subingredient.Child_id, stored.Value.ChildId);
-            Assert.Equal(subingredient.order_no, stored.Value.OrderNo);
+            Assert.Equal(subingredient.Order_no, stored.Value.OrderNo);
         }
         finally
         {
@@ -101,7 +101,7 @@ public class SubingredientE2ETest : IDisposable
             {
                 Parent_id = id_parent,
                 Child_id = id_child2,
-                order_no = 2
+                Order_no = 2
             };
             // Act
             using var response = await client.PutAsJsonAsync($"/api/SubIngredients/Update/{id_parent}/{id_child1}", subingredient);
@@ -118,7 +118,7 @@ public class SubingredientE2ETest : IDisposable
             Assert.NotNull(stored);
             Assert.Equal(subingredient.Parent_id, stored.Value.ParentId);
             Assert.Equal(subingredient.Child_id, stored.Value.ChildId);
-            Assert.Equal(subingredient.order_no, stored.Value.OrderNo);
+            Assert.Equal(subingredient.Order_no, stored.Value.OrderNo);
 
             // Assert original relation no longer exists
             var original = await testData.GetStoredSubIngredientAsync(id_parent, id_child1);
@@ -169,7 +169,7 @@ public class SubingredientE2ETest : IDisposable
             {
                 Parent_id = id_parent,
                 Child_id = id_child,
-                order_no = 1
+                Order_no = 1
             };
 
             // Act
