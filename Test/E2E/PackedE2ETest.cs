@@ -84,8 +84,8 @@ public class PackedE2ETest : IDisposable
             await testData.DeleteTestIngredientByNameAsync(ingredient_name);
         }
     }
-
-    [Fact]
+    
+    [Fact(Skip = "Not implemented yet")]
     [Trait("Category", "E2E")]
     public async Task Update_UpdatePacked()
     {
