@@ -188,15 +188,26 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
     // Deletes an image previously generated through GIRAF AI
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin, Parent")]
-    public async Task<string> DeleteAiImage([FromHeader(Name = "Authorization")] string token, int id)
+    public async Task<IActionResult> DeleteAiImage([FromHeader(Name = "Authorization")] string token, int id)
     {
+        // Generate body for delete request to CORE API
         string coreToken = authService.RetrieveCoreTokenFromJwtToken(token);
         var deleteImageDTO = new DeleteImageDTO
         {
             ImageId = id,
             CoreJWT = coreToken
         };
-        return await foodImageService.DeleteAiImage(deleteImageDTO);
+
+        // Call CORE API to delete image
+        try
+        {
+            string res = await foodImageService.DeleteAiImage(deleteImageDTO);
+            return Ok(res);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ErrorResponseDTO {Message = ["Error deleting AI image: " + ex.Message]});
+        }
     }
 
 	// URL: api/Images/CreateAiImage
@@ -208,7 +219,7 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 	{
 		// Retrieve Core JWT from the provided token
 		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
-		if (!string.IsNullOrEmpty(coreJWT))
+		if (string.IsNullOrEmpty(coreJWT))
 		{
 			return BadRequest(new ErrorResponseDTO {Message = ["Invalid core token"]});
 		}
@@ -220,12 +231,16 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 			return BadRequest(new ErrorResponseDTO {Message = ["Invalid user ID"]});
 		}
 
-		var image = await foodImageService.CreateAiImage(userId, coreJWT, req.Prompt);
-		if (image == null)
-		{
-			return BadRequest(new ErrorResponseDTO {Message = ["Image creation failed"]});
-		}
-		return Ok(image);
+        // Call the service to create the AI image
+        try
+        {
+            var image = await foodImageService.CreateAiImage(userId, coreJWT, req.Prompt);
+            return Ok(image);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ErrorResponseDTO {Message = ["Error creating AI image: " + ex.Message]});
+        }
 	}
 
 	// URL: api/Images/GetAiSavedImage
@@ -237,7 +252,7 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 	{
 		// Retrieve Core JWT from the provided token
 		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
-		if (!string.IsNullOrEmpty(coreJWT))
+		if (string.IsNullOrEmpty(coreJWT))
 		{
 			return BadRequest(new ErrorResponseDTO {Message = ["Invalid core token"]});
 		}
@@ -245,15 +260,18 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 		// Check if imageIds are provided
 		if (imageIds == null || !imageIds.Any())
 		{
-            return BadRequest("No imageIds provided");
+            return BadRequest(new ErrorResponseDTO {Message = ["No imageIds provided"]});
 		}
 
 		// Create a GetImageDTO object with the provided imageIds and coreJWT
-		var images = await foodImageService.GetAiSavedImage(new GetImageDTO { ImageIds = imageIds, CoreJWT = coreJWT });
-		if (images == null || !images.Any())
-		{
-			return BadRequest(new ErrorResponseDTO {Message = ["No images found"]});
-		}
-		return Ok(images);
+        try
+        {
+            var images = await foodImageService.GetAiSavedImage(new GetImageDTO { ImageIds = imageIds, CoreJWT = coreJWT });
+            return Ok(images);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ErrorResponseDTO {Message = ["Error retrieving AI images: " + ex.Message]});
+        }
 	}
 }
