@@ -31,6 +31,7 @@ public class IngredientTest : IDisposable
     public async Task Create_CreateIngredient()
     {
         // Arrange
+        //create ingredient object
         var ingredient = new Ingredient
         {
             Id = 0,
@@ -40,6 +41,7 @@ public class IngredientTest : IDisposable
             Is_stock_img = false
         };
 
+        //Create ingredient request dto with empty category string
         var request = new CreateIngredientRequestDTO
         {
             Ingredient = ingredient,
@@ -53,6 +55,7 @@ public class IngredientTest : IDisposable
             // Assert HTTP response
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
+            //read information of the created ingredient, and asserting values
             var createdIngredient = await response.Content.ReadFromJsonAsync<Ingredient>();
 
             Assert.NotNull(createdIngredient);
@@ -86,8 +89,10 @@ public class IngredientTest : IDisposable
         //Ingredient info
         string name = "E2E_Update_Original_Ingredient";
 
+        //manually insert ingredient in test db
         var id = await testData.InsertTestIngredientAsync(name, UserId);
 
+        //create ingredient object
         var ingredient = new Ingredient
         {
             Id = id,
@@ -138,6 +143,7 @@ public class IngredientTest : IDisposable
         //Ingredient info
         string name = "E2E_Delete_Ingredient";
 
+        //manually insert ingredient in test db
         var id = await testData.InsertTestIngredientAsync(name, UserId);
 
         try

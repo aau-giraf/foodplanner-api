@@ -29,6 +29,8 @@ public class MealTest : IDisposable
     public async Task Create_CreateMeal()
     {
         // Arrange
+
+        //create meal object
         var meal = new MealCreateDTO
         {
             Name = "E2E_Create_Meal",
@@ -84,8 +86,10 @@ public class MealTest : IDisposable
         DateOnly date = new DateOnly(2026, 11, 2);
         bool template = false;
 
+        //insert meal manually in test db
         var id = await testData.InsertTestMealAsync(name, UserId, date, template);
 
+        //create meal object
         var meal = new Meal
         {
             Id = id,
@@ -143,6 +147,7 @@ public class MealTest : IDisposable
         DateOnly date = new DateOnly(2026, 11, 2);
         bool template = false;
 
+        //insert manually meal in test db
         var id = await testData.InsertTestMealAsync(name, UserId, date, template);
         
 
