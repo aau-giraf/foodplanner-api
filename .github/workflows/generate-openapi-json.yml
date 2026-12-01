@@ -1,19 +1,19 @@
-name: .NET
+name: Generate OpenAPI JSON
 
 on:
   push:
     branches: [ "staging" ]
   pull_request:
     branches: [ "staging" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    env:
-      CLIENT_ID: ${{ secrets.CLIENT_ID }}
-      CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
-      WORKSPACE: ${{ secrets.WORKSPACE }}
+    timeout-minutes: 10
 
     services:
       postgres:
@@ -31,39 +31,106 @@ jobs:
           --health-retries 5
 
     steps:
-    - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: 10.0.x
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
 
-    - name: Restore dependencies
-      run: dotnet restore
+      - name: Restore dependencies
+        run: dotnet restore
 
-    - name: Build
-      run: dotnet build --no-restore
+      - name: Build
+        run: dotnet build --no-restore
 
-    - name: Run backend in background
-      if: ${{ env.CLIENT_ID != '' && env.CLIENT_SECRET != '' && env.WORKSPACE != '' }}
-      env:
-        DB_HOST: 127.0.0.1
-        DB_PORT: 7654
-        DB_USER: postgres
-        DB_PASSWORD: postgres
-        DB_NAME: giraf
-      run: |
-        dotnet run --no-build --urls http://localhost:8080 --project FoodplannerApi/FoodplannerApi.csproj &
-        echo $! > backend.pid
-        sleep 30
+      - name: Create CoreMock database
+        if: github.ref == 'refs/heads/staging'
+        run: |
+          docker exec ${{ job.services.postgres.id }} \
+            createdb -U postgres giraf_core_mock
 
-    - name: Generate OpenAPI JSON
-      if: ${{ env.CLIENT_ID != '' && env.CLIENT_SECRET != '' && env.WORKSPACE != '' }}
-      run: curl http://localhost:8080/swagger/v1/swagger.json -o openapi.json
+      - name: Generate OpenAPI JSON
+        if: github.ref == 'refs/heads/staging'
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          WORKSPACE: ${{ secrets.WORKSPACE }}
 
-    - name: Upload OpenAPI JSON as artifact
-      if: ${{ env.CLIENT_ID != '' && env.CLIENT_SECRET != '' && env.WORKSPACE != '' }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: openapi-json
-        path: openapi.json
+          ASPNETCORE_ENVIRONMENT: Development
+          DOTNET_ENVIRONMENT: Development
+
+          INFISICAL_Infisical__DB_HOST: 127.0.0.1
+          INFISICAL_Infisical__DB_PORT: 7654
+          INFISICAL_Infisical__DB_USER: postgres
+          INFISICAL_Infisical__DB_PASS: postgres
+          INFISICAL_Infisical__DB_NAME: giraf
+
+          INFISICAL_Infisical__CORE_DB_HOST: 127.0.0.1
+          INFISICAL_Infisical__CORE_DB_PORT: 7654
+          INFISICAL_Infisical__CORE_DB_USER: postgres
+          INFISICAL_Infisical__CORE_DB_PASS: postgres
+          INFISICAL_Infisical__CORE_DB_NAME: giraf_core_mock
+
+          INFISICAL_Infisical__BACKEND_PORT: 8080
+
+        run: |
+          # Verify required secrets
+          if [[ -z "$CLIENT_ID" || -z "$CLIENT_SECRET" || -z "$WORKSPACE" ]]; then
+            echo "::error::Required Infisical secrets are missing"
+            exit 1
+          fi
+
+          # Start backend
+          dotnet run --no-build --no-launch-profile \
+            --urls http://localhost:8080 \
+            --project FoodplannerApi/FoodplannerApi.csproj \
+            > backend.log 2>&1 &
+
+          BACKEND_PID=$!
+
+          # Stop backend when the step finishes
+          trap 'kill "$BACKEND_PID" 2>/dev/null || true' EXIT
+
+          # Wait for Swagger to become available
+          for i in {1..60}; do
+            if ! kill -0 "$BACKEND_PID" 2>/dev/null; then
+              echo "::error::Backend terminated unexpectedly"
+              exit 1
+            fi
+
+            if curl --fail --silent --show-error --max-time 5 \
+              http://localhost:8080/swagger/v1/swagger.json \
+              -o openapi.json; then
+
+              # Verify the generated OpenAPI document
+              jq -e '.openapi and (.paths | type == "object")' \
+                openapi.json
+
+              echo "OpenAPI JSON generated successfully"
+              exit 0
+            fi
+
+            echo "Waiting for backend... ($i/60)"
+            sleep 2
+          done
+
+          echo "::error::Backend did not become ready"
+          exit 1
+
+      - name: Print backend logs on failure
+        if: failure() && github.ref == 'refs/heads/staging'
+        run: |
+          if [ -f backend.log ]; then
+            cat backend.log
+          fi
+
+      - name: Upload OpenAPI JSON as artifact
+        if: github.ref == 'refs/heads/staging'
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-json
+          path: openapi.json
+          if-no-files-found: error
+          retention-days: 90
