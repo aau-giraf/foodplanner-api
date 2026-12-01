@@ -9,15 +9,12 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
 {
     // Method for creating a preference
     // Returns a preference with an ID
-    public async Task<int> CreatePreferencesAsync(PreferenceDTO createPreferences)
+    public async Task<int> CreatePreferencesAsync(CreatePreferenceDTO createPreferences)
     {
         var preferences = new Preference
         {
-           Child_id = createPreferences.Child_id,
            Rating = createPreferences.Rating,
            Food_name = createPreferences.Food_name,
-           Date = createPreferences.Date, 
-           Food_image_id = createPreferences.Food_image_id
         };
 
         return await preferencesRepository.InsertAsync(preferences);

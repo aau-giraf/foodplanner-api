@@ -14,7 +14,7 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     [HttpPost]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreatePreferencesAsync([FromBody] PreferenceDTO createPreference)
+    public async Task<IActionResult> CreatePreferencesAsync([FromBody] CreatePreferenceDTO createPreference)
     {
         if (!ModelState.IsValid)
         {
