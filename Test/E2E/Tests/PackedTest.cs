@@ -6,19 +6,19 @@ using FoodplannerModels.Account;
 namespace Test.E2E;
 
 [Collection("Database")]
-public class PackedE2ETest : IDisposable
+public class PackedTest : IDisposable
 {
-    private readonly E2EWebApplicationFactory factory;
-    private readonly E2ETestDataFunctions testData;
+    private readonly WebApplicationFactory factory;
+    private readonly TestDataFunctions testData;
     private readonly HttpClient client;
     private const int UserId = 12345;
 
-    public PackedE2ETest(
+    public PackedTest(
         DatabaseFixture fixture,
-        E2EWebApplicationFactory factory)
+        WebApplicationFactory factory)
     {
         this.factory = factory;
-        testData = new E2ETestDataFunctions(fixture.ConnectionFactory);
+        testData = new TestDataFunctions(fixture.ConnectionFactory);
         client = TestAuthentication.CreateAuthenticatedClient(factory, UserId);
     }
 

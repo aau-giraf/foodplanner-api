@@ -6,17 +6,17 @@ using FoodplannerModels.DTOs.Food;
 namespace Test.E2E;
 
 [Collection("Database")]
-public class IngredientE2ETest : IDisposable
+public class IngredientTest : IDisposable
 {
-    private readonly E2ETestDataFunctions testData;
+    private readonly TestDataFunctions testData;
     private readonly HttpClient client;
     private const int UserId = 12345;
 
-    public IngredientE2ETest(
+    public IngredientTest(
         DatabaseFixture fixture,
-        E2EWebApplicationFactory factory)
+        WebApplicationFactory factory)
     {
-        testData = new E2ETestDataFunctions(fixture.ConnectionFactory);
+        testData = new TestDataFunctions(fixture.ConnectionFactory);
         client = TestAuthentication.CreateAuthenticatedClient(factory, UserId);
     }
 

@@ -8,11 +8,11 @@ using Npgsql;
 namespace Test.E2E;
 
 [Collection("Database")]
-public class DatabaseConnectionE2ETest
+public class DatabaseConnectionTest
 {
-    private readonly E2EWebApplicationFactory factory;
+    private readonly WebApplicationFactory factory;
 
-    public DatabaseConnectionE2ETest(E2EWebApplicationFactory factory)
+    public DatabaseConnectionTest(WebApplicationFactory factory)
     {
         this.factory = factory;
     }
