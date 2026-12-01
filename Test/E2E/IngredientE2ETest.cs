@@ -5,7 +5,7 @@ using FoodplannerModels.DTOs.Food;
 
 namespace Test.E2E;
 
-[Collection("E2EDatabase")]
+[Collection("Database")]
 public class IngredientE2ETest : IDisposable
 {
     private readonly E2ETestDataFunctions testData;

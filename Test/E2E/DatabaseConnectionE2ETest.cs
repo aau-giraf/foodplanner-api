@@ -7,12 +7,12 @@ using Npgsql;
 
 namespace Test.E2E;
 
-[Collection("E2EDatabase")]
-public class DatabaseConnectionTests
+[Collection("Database")]
+public class DatabaseConnectionE2ETest
 {
     private readonly E2EWebApplicationFactory factory;
 
-    public DatabaseConnectionTests(E2EWebApplicationFactory factory)
+    public DatabaseConnectionE2ETest(E2EWebApplicationFactory factory)
     {
         this.factory = factory;
     }

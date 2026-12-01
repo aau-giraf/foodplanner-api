@@ -4,7 +4,7 @@ using FoodplannerModels.Lunchbox;
 
 namespace Test.E2E;
 
-[Collection("E2EDatabase")]
+[Collection("Database")]
 public class SubingredientE2ETest : IDisposable
 {
     private readonly E2ETestDataFunctions testData;

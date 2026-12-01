@@ -5,7 +5,7 @@ using FoodplannerModels.Account;
 
 namespace Test.E2E;
 
-[Collection("E2EDatabase")]
+[Collection("Database")]
 public class PackedE2ETest : IDisposable
 {
     private readonly E2EWebApplicationFactory factory;
