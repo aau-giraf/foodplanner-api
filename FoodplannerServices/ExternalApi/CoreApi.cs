@@ -10,16 +10,21 @@ namespace FoodplannerServices.ExternalApi;
 
 public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICoreApi
 {
+	// Fetch base url from infisical secrets
 	private readonly string BASE_URL = configuration["Infisical:CORE_BASE_URL"]
 		?? throw new InvalidOperationException("CORE base URL is missing.");
 
+	// Call to GIRAF CORE to get a list of images from a list of image UUIDs
 	public async Task<List<string>> GetImages(GetImageDTO images) {
+
+		// Encode the list of image UUIDs into JSON format for the request body
 		using StringContent jsonContent = new(
 			JsonSerializer.Serialize(images.ImageIds),
 			Encoding.UTF8,
 			"application/json"
 		);
 
+		// Generate url and authorization header, and send request to COREs API
 		string url = $"{BASE_URL}/images";
 		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", images.CoreJWT);
         using HttpRequestMessage req = new(HttpMethod.Get, url)
