@@ -17,7 +17,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         // Check if the role is Child, which is not allowed for this endpoint
         if (Enum.TryParse<UserRole>(userCreateDto.Role, true, out var parsedRole) && parsedRole == UserRole.Child)
         {
-            return BadRequest(new ErrorResponseDTO { Message = ["Children must be created using the CreateUserChildren endpoint."] });
+            return BadRequest(new ErrorResponseDTO { Message = "Children must be created using the CreateUserChildren endpoint." });
         }
         
         // Validate the model state to ensure the incoming data is valid
@@ -38,7 +38,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Email = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
     
@@ -60,7 +60,7 @@ public class UsersController(IUserService userService, IAuthService authService)
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int parentId))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Calls the service to create a new child user associated with the user ID
@@ -73,7 +73,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Email = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -97,11 +97,11 @@ public class UsersController(IUserService userService, IAuthService authService)
             {
                 return Ok(result);
             }
-            return BadRequest(new ErrorResponseDTO { Message = ["Email or password is wrong"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Email or password is wrong" });
         }
         catch
         {
-            return BadRequest(new ErrorResponseDTO { Message = ["Email or password is wrong"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Email or password is wrong" });
         }
     }
 
@@ -119,7 +119,7 @@ public class UsersController(IUserService userService, IAuthService authService)
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Calls the service to update the pin code for the user
@@ -132,7 +132,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -151,7 +151,7 @@ public class UsersController(IUserService userService, IAuthService authService)
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Calls the service to check if pin codes match and returns the result
@@ -160,7 +160,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -178,7 +178,7 @@ public class UsersController(IUserService userService, IAuthService authService)
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Calls the service to check if the user has a pin code and returns the result
@@ -187,7 +187,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -203,7 +203,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         var idString = authService.RetrieveIdFromJwtToken(token);
         if (!int.TryParse(idString, out int id))
         {
-            return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
         }
 
         // Calls the service to retrieve the logged-in user and returns the result
@@ -224,7 +224,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         var idString = authService.RetrieveIdFromJwtToken(token);
         if (!int.TryParse(idString, out int id))
         {
-            return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
         }
 
         // Calls the service to update the logged-in user and returns the result
@@ -249,7 +249,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         var idString = authService.RetrieveIdFromJwtToken(token);
         if (!int.TryParse(idString, out int id))
         {
-            return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
         }
 
         // Calls the service to update the password for the logged-in user and returns the result

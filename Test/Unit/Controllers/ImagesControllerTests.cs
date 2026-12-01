@@ -237,7 +237,7 @@ public class ImagesControllerTests
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal(400, badRequestResult.StatusCode);
         var errorResponse = Assert.IsType<ErrorResponseDTO>(badRequestResult.Value);
-        Assert.Equal("Invalid core token", errorResponse.Message[0]);   
+        Assert.Equal("Invalid core token", errorResponse.Message);   
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public class ImagesControllerTests
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal(400, badRequestResult.StatusCode);
         var errorResponse = Assert.IsType<ErrorResponseDTO>(badRequestResult.Value);
-        Assert.Equal("Invalid user ID", errorResponse.Message[0]);
+        Assert.Equal("Invalid user ID", errorResponse.Message);
     }
 
     [Fact]
@@ -285,7 +285,7 @@ public class ImagesControllerTests
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal(400, badRequestResult.StatusCode);
         var errorResponse = Assert.IsType<ErrorResponseDTO>(badRequestResult.Value);
-        Assert.Equal("Error creating AI image: Core API error", errorResponse.Message[0]);
+        Assert.Equal("Error creating AI image: Core API error", errorResponse.Message);
     }
 
     [Fact]
@@ -326,7 +326,7 @@ public class ImagesControllerTests
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal(400, badRequestResult.StatusCode);
         var errorResponse = Assert.IsType<ErrorResponseDTO>(badRequestResult.Value);
-        Assert.Equal("Invalid core token", errorResponse.Message[0]);
+        Assert.Equal("Invalid core token", errorResponse.Message);
     }
 
     [Fact]
@@ -347,7 +347,7 @@ public class ImagesControllerTests
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal(400, badRequestResult.StatusCode);
         var errorResponse = Assert.IsType<ErrorResponseDTO>(badRequestResult.Value);
-        Assert.Equal("No imageIds provided", errorResponse.Message[0]);
+        Assert.Equal("No imageIds provided", errorResponse.Message);
     }
 
     [Fact]
@@ -368,6 +368,6 @@ public class ImagesControllerTests
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal(400, badRequestResult.StatusCode);
         var errorResponse = Assert.IsType<ErrorResponseDTO>(badRequestResult.Value);
-        Assert.Equal("Error retrieving AI images: Core API error", errorResponse.Message[0]);
+        Assert.Equal("Error retrieving AI images: Core API error", errorResponse.Message);
     }
 }

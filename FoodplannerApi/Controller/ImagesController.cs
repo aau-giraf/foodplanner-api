@@ -30,23 +30,23 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int userId))
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["Invalid user ID"]});
+                return BadRequest(new ErrorResponseDTO {Message = "Invalid user ID"});
             }
 
             // Check that files were provided
             if (imageFiles.Count == 0)
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["No files were provided"]});
+                return BadRequest(new ErrorResponseDTO {Message = "No files were provided"});
             }
 
             // Validate the image files
             if (imageFiles.Any(file => file.Length == 0))
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["A file is empty"]});
+                return BadRequest(new ErrorResponseDTO {Message = "A file is empty"});
             }
             if (imageFiles.Any(file => file.Length >= _maxFileSize))
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["A file is too big"]});
+                return BadRequest(new ErrorResponseDTO {Message = "A file is too big"});
             }
 
             // Create all food images
@@ -64,7 +64,7 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO {Message = [e.Message]});
+            return BadRequest(new ErrorResponseDTO {Message = e.Message});
         }
     }
 
@@ -206,7 +206,7 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
         }
         catch (Exception ex)
         {
-            return BadRequest(new ErrorResponseDTO {Message = ["Error deleting AI image: " + ex.Message]});
+            return BadRequest(new ErrorResponseDTO {Message = "Error deleting AI image: " + ex.Message});
         }
     }
 
@@ -221,14 +221,14 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
 		if (string.IsNullOrEmpty(coreJWT))
 		{
-			return BadRequest(new ErrorResponseDTO {Message = ["Invalid core token"]});
+			return BadRequest(new ErrorResponseDTO {Message = "Invalid core token"});
 		}
 
 		// Retrieve UserId from the JWT token
 		var idString = authService.RetrieveIdFromJwtToken(token);
 		if (!int.TryParse(idString, out int userId))
 		{
-			return BadRequest(new ErrorResponseDTO {Message = ["Invalid user ID"]});
+			return BadRequest(new ErrorResponseDTO {Message = "Invalid user ID"});
 		}
 
         // Call the service to create the AI image
@@ -239,7 +239,7 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
         }
         catch (Exception ex)
         {
-            return BadRequest(new ErrorResponseDTO {Message = ["Error creating AI image: " + ex.Message]});
+            return BadRequest(new ErrorResponseDTO {Message = "Error creating AI image: " + ex.Message});
         }
 	}
 
@@ -254,13 +254,13 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
 		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
 		if (string.IsNullOrEmpty(coreJWT))
 		{
-			return BadRequest(new ErrorResponseDTO {Message = ["Invalid core token"]});
+			return BadRequest(new ErrorResponseDTO {Message = "Invalid core token"});
 		}
 
 		// Check if imageIds are provided
 		if (imageIds == null || !imageIds.Any())
 		{
-            return BadRequest(new ErrorResponseDTO {Message = ["No imageIds provided"]});
+            return BadRequest(new ErrorResponseDTO {Message = "No imageIds provided"});
 		}
 
 		// Create a GetImageDTO object with the provided imageIds and coreJWT
@@ -271,7 +271,7 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
         }
         catch (Exception ex)
         {
-            return BadRequest(new ErrorResponseDTO {Message = ["Error retrieving AI images: " + ex.Message]});
+            return BadRequest(new ErrorResponseDTO {Message = "Error retrieving AI images: " + ex.Message});
         }
 	}
 }
