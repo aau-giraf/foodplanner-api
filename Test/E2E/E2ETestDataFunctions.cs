@@ -160,4 +160,52 @@ public class E2ETestDataFunctions
 
     // Packed helper functions
 
+    // Inserts packed test data directly into PostgreSQL
+    public async Task InsertTestPackedAsync(int mealId, int ingredientId, int orderNo)
+    {
+        await using var connection = connectionFactory.Create();
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand("INSERT INTO packed (meal_id, ingredient_id, order_no) VALUES (@mealId, @ingredientId, @orderNo)",connection);
+
+        command.Parameters.AddWithValue("mealId", mealId);
+        command.Parameters.AddWithValue("ingredientId", ingredientId);
+        command.Parameters.AddWithValue("orderNo", orderNo);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+    // Reads persisted packed data directly from PostgreSQL
+    public async Task<(int MealId, int IngredientId, int OrderNo)?> GetStoredPackedAsync(int mealId, int ingredientId)
+    {
+        await using var connection = connectionFactory.Create();
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand("SELECT meal_id, ingredient_id, order_no FROM packed WHERE meal_id = @mealId AND ingredient_id = @ingredientId",connection);
+
+        command.Parameters.AddWithValue("mealId", mealId);
+        command.Parameters.AddWithValue("ingredientId", ingredientId);
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        if (!await reader.ReadAsync())
+            return null;
+
+        return (reader.GetInt32(0),reader.GetInt32(1),reader.GetInt32(2));
+    }
+
+    // Removes packed test data directly from PostgreSQL
+    public async Task DeleteTestPackedAsync(int mealId, int ingredientId)
+    {
+        await using var connection = connectionFactory.Create();
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand("DELETE FROM packed WHERE meal_id = @mealId AND ingredient_id = @ingredientId",connection);
+
+        command.Parameters.AddWithValue("mealId", mealId);
+        command.Parameters.AddWithValue("ingredientId", ingredientId);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
 }
