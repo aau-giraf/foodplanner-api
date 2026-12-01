@@ -6,5 +6,5 @@ public class SubIngredient
 {
     public required int Parent_id { get; set; }
     public required int Child_id { get; set; }
-    public required int order_no { get; set; }
+    public required int Order_no { get; set; }
 }

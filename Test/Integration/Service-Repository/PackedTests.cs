@@ -22,13 +22,13 @@ public class PackedTests
     public async Task CreatePackedAsync()
     {
         // Arrange
-        var packed = new Packed { Meal_id = 1, Ingredient_id = 10, order_no = 1 };
+        var packed = new Packed { Meal_id = 1, Ingredient_id = 10, Order_no = 1 };
         mockDapperExecutor.Setup(x => x.ExecuteAsync(
-            "INSERT INTO packed (meal_id, ingredient_id, order_no) VALUES (@MealId, @IngredientId, @OrderNumber)",
+            "INSERT INTO packed (meal_id, ingredient_id, Order_no) VALUES (@MealId, @IngredientId, @OrderNumber)",
             It.Is<object>(param =>
                 (int)param.GetType().GetProperty("MealId")!.GetValue(param)! == packed.Meal_id &&
                 (int)param.GetType().GetProperty("IngredientId")!.GetValue(param)! == packed.Ingredient_id &&
-                (int)param.GetType().GetProperty("OrderNumber")!.GetValue(param)! == packed.order_no)))
+                (int)param.GetType().GetProperty("OrderNumber")!.GetValue(param)! == packed.Order_no)))
             .ReturnsAsync(1);
 
         // Act
@@ -43,14 +43,14 @@ public class PackedTests
     public async Task UpdatePackedAsync()
     {
         // Arrange
-        var oldPacked = new Packed { Meal_id = 1, Ingredient_id = 10, order_no = 1 };
-        var newPacked = new Packed { Meal_id = 1, Ingredient_id = 10, order_no = 2 };
+        var oldPacked = new Packed { Meal_id = 1, Ingredient_id = 10, Order_no = 1 };
+        var newPacked = new Packed { Meal_id = 1, Ingredient_id = 10, Order_no = 2 };
         mockDapperExecutor.Setup(x => x.ExecuteAsync(
-            "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId",
+            "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, Order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId",
             It.Is<object>(param =>
                 (int)param.GetType().GetProperty("NewMealId")!.GetValue(param)! == newPacked.Meal_id &&
                 (int)param.GetType().GetProperty("NewIngredientId")!.GetValue(param)! == newPacked.Ingredient_id &&
-                (int)param.GetType().GetProperty("NewOrderNumber")!.GetValue(param)! == newPacked.order_no &&
+                (int)param.GetType().GetProperty("NewOrderNumber")!.GetValue(param)! == newPacked.Order_no &&
                 (int)param.GetType().GetProperty("OldMealId")!.GetValue(param)! == oldPacked.Meal_id &&
                 (int)param.GetType().GetProperty("OldIngredientId")!.GetValue(param)! == oldPacked.Ingredient_id)))
             .ReturnsAsync(1);
@@ -67,7 +67,7 @@ public class PackedTests
     public async Task DeletePackedAsync()
     {
         // Arrange
-        var packed = new Packed { Meal_id = 1, Ingredient_id = 10, order_no = 1 };
+        var packed = new Packed { Meal_id = 1, Ingredient_id = 10, Order_no = 1 };
         mockDapperExecutor.Setup(x => x.ExecuteAsync(
             "DELETE FROM packed WHERE meal_id = @MealId AND ingredient_id = @IngredientId",
             It.Is<object>(param =>

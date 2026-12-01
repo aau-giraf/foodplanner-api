@@ -116,7 +116,7 @@ public class E2ETestDataFunctions
         await using var connection = connectionFactory.Create();
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand("INSERT INTO subingredient (parent_id, child_id, order_no) VALUES (@parentId, @childId, @orderNo)",connection);
+        await using var command = new NpgsqlCommand("INSERT INTO subingredient (parent_id, child_id, Order_no) VALUES (@parentId, @childId, @orderNo)",connection);
 
         command.Parameters.AddWithValue("parentId", parentId);
         command.Parameters.AddWithValue("childId", childId);
@@ -131,7 +131,7 @@ public class E2ETestDataFunctions
         await using var connection = connectionFactory.Create();
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand("SELECT parent_id, child_id, order_no FROM subingredient WHERE parent_id = @parentId AND child_id = @childId",connection);
+        await using var command = new NpgsqlCommand("SELECT parent_id, child_id, Order_no FROM subingredient WHERE parent_id = @parentId AND child_id = @childId",connection);
 
         command.Parameters.AddWithValue("parentId", parentId);
         command.Parameters.AddWithValue("childId", childId);
@@ -166,7 +166,7 @@ public class E2ETestDataFunctions
         await using var connection = connectionFactory.Create();
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand("INSERT INTO packed (meal_id, ingredient_id, order_no) VALUES (@mealId, @ingredientId, @orderNo)",connection);
+        await using var command = new NpgsqlCommand("INSERT INTO packed (meal_id, ingredient_id, Order_no) VALUES (@mealId, @ingredientId, @orderNo)",connection);
 
         command.Parameters.AddWithValue("mealId", mealId);
         command.Parameters.AddWithValue("ingredientId", ingredientId);
@@ -181,7 +181,7 @@ public class E2ETestDataFunctions
         await using var connection = connectionFactory.Create();
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand("SELECT meal_id, ingredient_id, order_no FROM packed WHERE meal_id = @mealId AND ingredient_id = @ingredientId",connection);
+        await using var command = new NpgsqlCommand("SELECT meal_id, ingredient_id, Order_no FROM packed WHERE meal_id = @mealId AND ingredient_id = @ingredientId",connection);
 
         command.Parameters.AddWithValue("mealId", mealId);
         command.Parameters.AddWithValue("ingredientId", ingredientId);

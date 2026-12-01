@@ -39,11 +39,11 @@ public class PackedRepositoryTests
 
         var packedIngredients = new List<Packed>
         {
-            new() { Meal_id = mealId, Ingredient_id = 2, order_no = 1 },
-            new() { Meal_id = mealId, Ingredient_id = 3, order_no = 2 }
+            new() { Meal_id = mealId, Ingredient_id = 2, Order_no = 1 },
+            new() { Meal_id = mealId, Ingredient_id = 3, Order_no = 2 }
         };
 
-        const string sql = "SELECT * FROM packed WHERE meal_id = @Id ORDER BY order_no";
+        const string sql = "SELECT * FROM packed WHERE meal_id = @Id ORDER BY Order_no";
 
         mockExecutor
             .Setup(e => e.QueryAsync<Packed>(
@@ -60,10 +60,10 @@ public class PackedRepositoryTests
         Assert.All(result, item => Assert.Equal(mealId, item.Meal_id));
 
         Assert.Equal(2, result[0].Ingredient_id);
-        Assert.Equal(1, result[0].order_no);
+        Assert.Equal(1, result[0].Order_no);
 
         Assert.Equal(3, result[1].Ingredient_id);
-        Assert.Equal(2, result[1].order_no);
+        Assert.Equal(2, result[1].Order_no);
 
         mockExecutor.Verify(
             e => e.QueryAsync<Packed>(
@@ -81,10 +81,10 @@ public class PackedRepositoryTests
         {
             Meal_id = 1,
             Ingredient_id = 2,
-            order_no = 3
+            Order_no = 3
         };
 
-        const string sql = "INSERT INTO packed (meal_id, ingredient_id, order_no) VALUES (@MealId, @IngredientId, @OrderNumber)";
+        const string sql = "INSERT INTO packed (meal_id, ingredient_id, Order_no) VALUES (@MealId, @IngredientId, @OrderNumber)";
 
         mockExecutor
             .Setup(e => e.ExecuteAsync(
@@ -92,7 +92,7 @@ public class PackedRepositoryTests
                 It.Is<object?>(p =>
                     HasParameter(p, "MealId", packedIngredient.Meal_id) &&
                     HasParameter(p, "IngredientId", packedIngredient.Ingredient_id) &&
-                    HasParameter(p, "OrderNumber", packedIngredient.order_no))))
+                    HasParameter(p, "OrderNumber", packedIngredient.Order_no))))
             .ReturnsAsync(1);
 
         // Act
@@ -114,10 +114,10 @@ public class PackedRepositoryTests
         {
             Meal_id = 1,
             Ingredient_id = 2,
-            order_no = 3
+            Order_no = 3
         };
 
-        const string sql = "INSERT INTO packed (meal_id, ingredient_id, order_no) VALUES (@MealId, @IngredientId, @OrderNumber)";
+        const string sql = "INSERT INTO packed (meal_id, ingredient_id, Order_no) VALUES (@MealId, @IngredientId, @OrderNumber)";
 
         mockExecutor
             .Setup(e => e.ExecuteAsync(sql, It.IsAny<object?>()))
@@ -140,17 +140,17 @@ public class PackedRepositoryTests
         {
             Meal_id = 1,
             Ingredient_id = 2,
-            order_no = 1
+            Order_no = 1
         };
 
         var newPacked = new Packed
         {
             Meal_id = 1,
             Ingredient_id = 3,
-            order_no = 2
+            Order_no = 2
         };
 
-        const string sql = "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId";
+        const string sql = "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, Order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId";
 
         mockExecutor
             .Setup(e => e.ExecuteAsync(
@@ -158,7 +158,7 @@ public class PackedRepositoryTests
                 It.Is<object?>(p =>
                     HasParameter(p, "NewMealId", newPacked.Meal_id) &&
                     HasParameter(p, "NewIngredientId", newPacked.Ingredient_id) &&
-                    HasParameter(p, "NewOrderNumber", newPacked.order_no) &&
+                    HasParameter(p, "NewOrderNumber", newPacked.Order_no) &&
                     HasParameter(p, "OldMealId", oldPacked.Meal_id) &&
                     HasParameter(p, "OldIngredientId", oldPacked.Ingredient_id))))
             .ReturnsAsync(1);
@@ -183,17 +183,17 @@ public class PackedRepositoryTests
         {
             Meal_id = 1,
             Ingredient_id = 2,
-            order_no = 1
+            Order_no = 1
         };
 
         var newPacked = new Packed
         {
             Meal_id = 1,
             Ingredient_id = 3,
-            order_no = 2
+            Order_no = 2
         };
 
-        const string sql = "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId";
+        const string sql = "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, Order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId";
 
         mockExecutor
             .Setup(e => e.ExecuteAsync(sql, It.IsAny<object?>()))
@@ -215,7 +215,7 @@ public class PackedRepositoryTests
         {
             Meal_id = 1,
             Ingredient_id = 2,
-            order_no = 1
+            Order_no = 1
         };
 
         const string sql = "DELETE FROM packed WHERE meal_id = @MealId AND ingredient_id = @IngredientId";
@@ -248,7 +248,7 @@ public class PackedRepositoryTests
         {
             Meal_id = 1,
             Ingredient_id = 2,
-            order_no = 1
+            Order_no = 1
         };
 
         const string sql = "DELETE FROM packed WHERE meal_id = @MealId AND ingredient_id = @IngredientId";

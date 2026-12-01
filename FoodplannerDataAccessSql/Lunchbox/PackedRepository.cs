@@ -8,7 +8,7 @@ public class PackedRepository(IDapperExecutor executor) : IPackedRepository
     // Get all packed ingredients associated with meal id.
     public async Task<IEnumerable<Packed>> GetAllByMealIdAsync(int id)
     {
-        var sql = "SELECT * FROM packed WHERE meal_id = @Id ORDER BY order_no";
+        var sql = "SELECT * FROM packed WHERE meal_id = @Id ORDER BY Order_no";
 
         return await executor.QueryAsync<Packed>(sql, new { Id = id });
     }
@@ -16,26 +16,26 @@ public class PackedRepository(IDapperExecutor executor) : IPackedRepository
     // Inserts a new packed ingredient into the database.
     public async Task<int> InsertAsync(Packed entity)
     {
-        var sql = "INSERT INTO packed (meal_id, ingredient_id, order_no) VALUES (@MealId, @IngredientId, @OrderNumber)";
+        var sql = "INSERT INTO packed (meal_id, ingredient_id, Order_no) VALUES (@MealId, @IngredientId, @OrderNumber)";
 
         return await executor.ExecuteAsync(sql, new
         {
             MealId = entity.Meal_id,
             IngredientId = entity.Ingredient_id,
-            OrderNumber = entity.order_no
+            OrderNumber = entity.Order_no
         });
     }
 
     // Updates an existing packed ingredient.
     public async Task<int> UpdateAsync(Packed Old, Packed New)
     {
-        var sql = "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId";
+        var sql = "UPDATE packed SET meal_id = @NewMealId, ingredient_id = @NewIngredientId, Order_no = @NewOrderNumber WHERE meal_id = @OldMealId AND ingredient_id = @OldIngredientId";
 
         return await executor.ExecuteAsync(sql, new
         {
             NewMealId = New.Meal_id,
             NewIngredientId = New.Ingredient_id,
-            NewOrderNumber = New.order_no,
+            NewOrderNumber = New.Order_no,
             OldMealId = Old.Meal_id,
             OldIngredientId = Old.Ingredient_id
         });

@@ -22,7 +22,7 @@ public class PackedServiceTests
     public async Task CreatePackedAsync_Success()
     {
         // Arrange
-        var packed = new Packed{ Meal_id = 1, Ingredient_id = 2, order_no= 3 };
+        var packed = new Packed{ Meal_id = 1, Ingredient_id = 2, Order_no= 3 };
         mockPackedRepository.Setup(repo => repo.InsertAsync(packed)).ReturnsAsync(1);
 
         // Act
@@ -37,7 +37,7 @@ public class PackedServiceTests
     public async Task CreatePackedAsync_RepositoryError()
     {
         // Arrange
-        var packed = new Packed{ Meal_id = 1, Ingredient_id = 2, order_no= 3 };
+        var packed = new Packed{ Meal_id = 1, Ingredient_id = 2, Order_no= 3 };
         mockPackedRepository.Setup(repo => repo.InsertAsync(packed)).ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert
@@ -49,8 +49,8 @@ public class PackedServiceTests
     public async Task UpdatePackedAsync_Success()
     {
         // Arrange
-        var oldPacked = new Packed { Meal_id = 101, Ingredient_id = 201, order_no = 1 };
-        var newPacked = new Packed { Meal_id = 101, Ingredient_id = 201, order_no = 2 };
+        var oldPacked = new Packed { Meal_id = 101, Ingredient_id = 201, Order_no = 1 };
+        var newPacked = new Packed { Meal_id = 101, Ingredient_id = 201, Order_no = 2 };
         mockPackedRepository.Setup(repo => repo.UpdateAsync(oldPacked, newPacked)).ReturnsAsync(1);
     
         // Act
@@ -65,8 +65,8 @@ public class PackedServiceTests
     public async Task UpdatePackedAsync_RepositoryError()
     {
         // Arrange
-        var oldPacked = new Packed { Meal_id = 101, Ingredient_id = 201, order_no = 1 };
-        var newPacked = new Packed { Meal_id = 101, Ingredient_id = 201, order_no = 2 };
+        var oldPacked = new Packed { Meal_id = 101, Ingredient_id = 201, Order_no = 1 };
+        var newPacked = new Packed { Meal_id = 101, Ingredient_id = 201, Order_no = 2 };
         mockPackedRepository.Setup(repo => repo.UpdateAsync(oldPacked, newPacked)).ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert
@@ -78,7 +78,7 @@ public class PackedServiceTests
     public async Task DeletePackedAsync_Success()
     {
         // Arrange
-        var toBeDeletedPacked = new Packed { Meal_id = 101, Ingredient_id = 201, order_no = 1 };
+        var toBeDeletedPacked = new Packed { Meal_id = 101, Ingredient_id = 201, Order_no = 1 };
         mockPackedRepository.Setup(repo => repo.DeleteAsync(toBeDeletedPacked)).ReturnsAsync(1);
 
         // Act
@@ -93,7 +93,7 @@ public class PackedServiceTests
     public async Task DeletePackedAsync_RepositoryError()
     {
         // Arrange
-        var toBeDeletedPacked = new Packed { Meal_id = 101, Ingredient_id = 201, order_no = 1 };
+        var toBeDeletedPacked = new Packed { Meal_id = 101, Ingredient_id = 201, Order_no = 1 };
         mockPackedRepository.Setup(repo => repo.DeleteAsync(toBeDeletedPacked)).ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert

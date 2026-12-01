@@ -25,11 +25,11 @@ public class SubIngredientTests
         int parentId = 1;
         var expected = new List<SubIngredient>
         {
-            new() { Parent_id = parentId, Child_id = 1, order_no = 1 },
-            new() { Parent_id = parentId, Child_id = 2, order_no = 2 }
+            new() { Parent_id = parentId, Child_id = 1, Order_no = 1 },
+            new() { Parent_id = parentId, Child_id = 2, Order_no = 2 }
         };
         mockDapperExecutor.Setup(x => x.QueryAsync<SubIngredient>(
-            "SELECT * FROM subingredient WHERE parent_id = @Id ORDER BY order_no",
+            "SELECT * FROM subingredient WHERE parent_id = @Id ORDER BY Order_no",
             It.Is<object>(param => (int)param.GetType().GetProperty("Id")!.GetValue(param)! == parentId)))
             .ReturnsAsync(expected);
 
@@ -44,13 +44,13 @@ public class SubIngredientTests
             {
                 Assert.Equal(parentId, item.Parent_id);
                 Assert.Equal(1, item.Child_id);
-                Assert.Equal(1, item.order_no);
+                Assert.Equal(1, item.Order_no);
             },
             item =>
             {
                 Assert.Equal(parentId, item.Parent_id);
                 Assert.Equal(2, item.Child_id);
-                Assert.Equal(2, item.order_no);
+                Assert.Equal(2, item.Order_no);
             });
     }
 
@@ -59,13 +59,13 @@ public class SubIngredientTests
     public async Task CreateSubIngredientAsync()
     {
         // Arrange
-        var newSubIngredient = new SubIngredient { Parent_id = 1, Child_id = 3, order_no = 3 };
+        var newSubIngredient = new SubIngredient { Parent_id = 1, Child_id = 3, Order_no = 3 };
         mockDapperExecutor.Setup(x => x.ExecuteAsync(
-            "INSERT INTO subingredient (parent_id, child_id, order_no) VALUES (@ParentId, @ChildId, @OrderNumber)",
+            "INSERT INTO subingredient (parent_id, child_id, Order_no) VALUES (@ParentId, @ChildId, @OrderNumber)",
             It.Is<object>(param =>
                 (int)param.GetType().GetProperty("ParentId")!.GetValue(param)! == newSubIngredient.Parent_id &&
                 (int)param.GetType().GetProperty("ChildId")!.GetValue(param)! == newSubIngredient.Child_id &&
-                (int)param.GetType().GetProperty("OrderNumber")!.GetValue(param)! == newSubIngredient.order_no)))
+                (int)param.GetType().GetProperty("OrderNumber")!.GetValue(param)! == newSubIngredient.Order_no)))
             .ReturnsAsync(1);
 
         // Act
@@ -80,14 +80,14 @@ public class SubIngredientTests
     public async Task UpdateSubIngredientAsync()
     {
         // Arrange
-        var oldSubIngredient = new SubIngredient { Parent_id = 1, Child_id = 3, order_no = 3 };
-        var newSubIngredient = new SubIngredient { Parent_id = 1, Child_id = 3, order_no = 4 };
+        var oldSubIngredient = new SubIngredient { Parent_id = 1, Child_id = 3, Order_no = 3 };
+        var newSubIngredient = new SubIngredient { Parent_id = 1, Child_id = 3, Order_no = 4 };
         mockDapperExecutor.Setup(x => x.ExecuteAsync(
-            "UPDATE subingredient SET parent_id = @NewParentId, child_id = @NewChildId, order_no = @NewOrderNumber WHERE parent_id = @OldParentId AND child_id = @OldChildId",
+            "UPDATE subingredient SET parent_id = @NewParentId, child_id = @NewChildId, Order_no = @NewOrderNumber WHERE parent_id = @OldParentId AND child_id = @OldChildId",
             It.Is<object>(param =>
                 (int)param.GetType().GetProperty("NewParentId")!.GetValue(param)! == newSubIngredient.Parent_id &&
                 (int)param.GetType().GetProperty("NewChildId")!.GetValue(param)! == newSubIngredient.Child_id &&
-                (int)param.GetType().GetProperty("NewOrderNumber")!.GetValue(param)! == newSubIngredient.order_no &&
+                (int)param.GetType().GetProperty("NewOrderNumber")!.GetValue(param)! == newSubIngredient.Order_no &&
                 (int)param.GetType().GetProperty("OldParentId")!.GetValue(param)! == oldSubIngredient.Parent_id &&
                 (int)param.GetType().GetProperty("OldChildId")!.GetValue(param)! == oldSubIngredient.Child_id)))
             .ReturnsAsync(1);
@@ -104,7 +104,7 @@ public class SubIngredientTests
     public async Task DeleteSubIngredientAsync()
     {
         // Arrange
-        var subIngredientToDelete = new SubIngredient { Parent_id = 1, Child_id = 3, order_no = 4 };
+        var subIngredientToDelete = new SubIngredient { Parent_id = 1, Child_id = 3, Order_no = 4 };
         mockDapperExecutor.Setup(x => x.ExecuteAsync(
             "DELETE FROM subingredient WHERE parent_id = @ParentId AND child_id = @ChildId",
             It.Is<object>(param =>

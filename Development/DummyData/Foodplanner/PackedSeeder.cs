@@ -17,31 +17,31 @@ public static class PackedSeeder
             {
                 meal_id = 1,
                 ingredient_id = 1,
-                order_no = 1,
+                Order_no = 1,
             },
             new
             {
                 meal_id = 1,
                 ingredient_id = 7,
-                order_no = 2,
+                Order_no = 2,
             },
             new
             {
                 meal_id = 2,
                 ingredient_id = 9,
-                order_no = 1,
+                Order_no = 1,
             },
             new
             {
                 meal_id = 3,
                 ingredient_id = 12,
-                order_no = 1,
+                Order_no = 1,
             },
             new
             {
                 meal_id = 4,
                 ingredient_id = 16,
-                order_no = 1,
+                Order_no = 1,
             },
         };
 
@@ -52,12 +52,12 @@ public static class PackedSeeder
                 INSERT INTO packed (
                     meal_id,
                     ingredient_id,
-                    order_no
+                    Order_no
                 )
                 SELECT
                     @meal_id,
                     @ingredient_id,
-                    @order_no
+                    @Order_no
                 WHERE NOT EXISTS (
                     SELECT 1 FROM packed WHERE meal_id = @meal_id AND ingredient_id = @ingredient_id
                 );
@@ -68,7 +68,7 @@ public static class PackedSeeder
 
             command.Parameters.AddWithValue("meal_id", packed.meal_id);
             command.Parameters.AddWithValue("ingredient_id", packed.ingredient_id);
-            command.Parameters.AddWithValue("order_no", packed.order_no);
+            command.Parameters.AddWithValue("Order_no", packed.Order_no);
 
             await command.ExecuteNonQueryAsync();
         }

@@ -42,10 +42,10 @@ public class RestructureFoodplanner : Migration
         // Rename packed_ingredients to packed.
         Rename.Table("packed_ingredients").To("packed");
 
-        // Rename order_number to order_no.
+        // Rename order_number to Order_no.
         Rename.Column("order_number")
             .OnTable("packed")
-            .To("order_no");
+            .To("Order_no");
 
         // Remove the old primary key.
         Delete.PrimaryKey("PK_packed_ingredients")
@@ -121,7 +121,7 @@ public class RestructureFoodplanner : Migration
         Create.Table("subingredient")
             .WithColumn("parent_id").AsInt32().NotNullable()
             .WithColumn("child_id").AsInt32().NotNullable()
-            .WithColumn("order_no").AsInt32().NotNullable();
+            .WithColumn("Order_no").AsInt32().NotNullable();
 
         // Create a composite primary key.
         Create.PrimaryKey("pk_subingredient")
@@ -142,7 +142,7 @@ public class RestructureFoodplanner : Migration
             INSERT INTO subingredient (
                 parent_id,
                 child_id,
-                order_no
+                Order_no
             )
             SELECT
                 r.ingredient_id,
@@ -211,7 +211,7 @@ public class RestructureFoodplanner : Migration
             .Column("id");
 
         // Restore the original ordering column name.
-        Rename.Column("order_no")
+        Rename.Column("Order_no")
             .OnTable("packed")
             .To("order_number");
 

@@ -120,7 +120,7 @@ public class RestructureFoodplannerTests
             r.OldName == "packed_ingredients" && r.NewName == "packed");
         Assert.Contains(columnRenames, r =>
             r.TableName == "packed" && r.OldName == "order_number"
-            && r.NewName == "order_no");
+            && r.NewName == "Order_no");
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public class RestructureFoodplannerTests
     {
         // Arrange
         var migration = new RestructureFoodplanner();
-        var expectedColumns = new[] { "parent_id", "child_id", "order_no" };
+        var expectedColumns = new[] { "parent_id", "child_id", "Order_no" };
 
         // Act
         var expressions = GetExpressions(migration, up: true);
@@ -394,7 +394,7 @@ public class RestructureFoodplannerTests
             && e.Constraint.TableName == "packed"
             && e.Constraint.Columns.SequenceEqual(new[] { "id" }));
         Assert.Contains(columnRenames, e =>
-            e.TableName == "packed" && e.OldName == "order_no"
+            e.TableName == "packed" && e.OldName == "Order_no"
             && e.NewName == "order_number");
         Assert.Contains(tableRenames, e =>
             e.OldName == "packed" && e.NewName == "packed_ingredients");
