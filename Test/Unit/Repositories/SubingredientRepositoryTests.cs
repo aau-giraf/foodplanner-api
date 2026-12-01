@@ -42,8 +42,8 @@ public class SubIngredientsRepositoryTests
         // Create subingredient objects
         var subingredients = new List<SubIngredient>
         {
-            new() { Parent_id = parent_id, Child_id = child_id1, order_no = 1 },
-            new() { Parent_id = parent_id, Child_id = child_id2, order_no = 2 }
+            new() { Parent_id = parent_id, Child_id = child_id1, Order_no = 1 },
+            new() { Parent_id = parent_id, Child_id = child_id2, Order_no = 2 }
         };
 
         const string sql = "SELECT * FROM subingredient WHERE parent_id = @Id ORDER BY order_no";
@@ -62,11 +62,11 @@ public class SubIngredientsRepositoryTests
 
         Assert.Equal(parent_id, resultList[0].Parent_id);
         Assert.Equal(child_id1, resultList[0].Child_id);
-        Assert.Equal(1, resultList[0].order_no);
+        Assert.Equal(1, resultList[0].Order_no);
 
         Assert.Equal(parent_id, resultList[1].Parent_id);
         Assert.Equal(child_id2, resultList[1].Child_id);
-        Assert.Equal(2, resultList[1].order_no);
+        Assert.Equal(2, resultList[1].Order_no);
 
         // Verify that SQL was called with the correct parent ID
         mockExecutor.Verify(e => e.QueryAsync<SubIngredient>(
@@ -89,7 +89,7 @@ public class SubIngredientsRepositoryTests
         {
             Parent_id = parent_id,
             Child_id = child_id,
-            order_no = 1
+            Order_no = 1
         };
 
         const string sql = "INSERT INTO subingredient (parent_id, child_id, order_no) VALUES (@ParentId, @ChildId, @OrderNumber)";
@@ -110,7 +110,7 @@ public class SubIngredientsRepositoryTests
             It.Is<object?>(p =>
                 HasParameter(p, "ParentId", subingredient.Parent_id) &&
                 HasParameter(p, "ChildId", subingredient.Child_id) &&
-                HasParameter(p, "OrderNumber", subingredient.order_no))),
+                HasParameter(p, "OrderNumber", subingredient.Order_no))),
             Times.Once);
     }
 
@@ -130,14 +130,14 @@ public class SubIngredientsRepositoryTests
         {
             Parent_id = parent_id_new,
             Child_id = child_id_new,
-            order_no = 1
+            Order_no = 1
         };
 
         var subingredient_old = new SubIngredient
         {
             Parent_id = parent_id_old,
             Child_id = child_id_old,
-            order_no = 2
+            Order_no = 2
         };
 
         const string sql = "UPDATE subingredient SET parent_id = @NewParentId, child_id = @NewChildId, order_no = @NewOrderNumber WHERE parent_id = @OldParentId AND child_id = @OldChildId";
@@ -158,7 +158,7 @@ public class SubIngredientsRepositoryTests
             It.Is<object?>(p =>
                 HasParameter(p, "NewParentId", subingredient_new.Parent_id) &&
                 HasParameter(p, "NewChildId", subingredient_new.Child_id) &&
-                HasParameter(p, "NewOrderNumber", subingredient_new.order_no) &&
+                HasParameter(p, "NewOrderNumber", subingredient_new.Order_no) &&
                 HasParameter(p, "OldParentId", subingredient_old.Parent_id) &&
                 HasParameter(p, "OldChildId", subingredient_old.Child_id))),
             Times.Once);
@@ -174,7 +174,7 @@ public class SubIngredientsRepositoryTests
         int parent_id = rnd.Next();
         int child_id = rnd.Next();
 
-        var subingredient = new SubIngredient{Parent_id = parent_id, Child_id = child_id, order_no = 1};
+        var subingredient = new SubIngredient{Parent_id = parent_id, Child_id = child_id, Order_no = 1};
 
         const string sql = "DELETE FROM subingredient WHERE parent_id = @ParentId AND child_id = @ChildId";
 

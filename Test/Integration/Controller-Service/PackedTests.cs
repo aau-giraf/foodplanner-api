@@ -39,7 +39,7 @@ public class PackedTests
         Assert.Equal(201, createdResult.StatusCode);
         Assert.Equal(packed.Meal_id, createdPacked.Meal_id);
         Assert.Equal(packed.Ingredient_id, createdPacked.Ingredient_id);
-        Assert.Equal(packed.order_no, createdPacked.order_no);
+        Assert.Equal(packed.Order_no, createdPacked.Order_no);
 
         mockRepository.Verify(r => r.InsertAsync(packed), Times.Once);
     }
@@ -74,7 +74,7 @@ public class PackedTests
         mockRepository.Setup(r => r.UpdateAsync(
                 It.Is<Packed>(p => p.Meal_id == mealId &&
                                       p.Ingredient_id == ingredientId &&
-                                      p.order_no == 0),
+                                      p.Order_no == 0),
                 updated))
             .ReturnsAsync(1);
 
@@ -88,7 +88,7 @@ public class PackedTests
         mockRepository.Verify(r => r.UpdateAsync(
             It.Is<Packed>(p => p.Meal_id == mealId &&
                                   p.Ingredient_id == ingredientId &&
-                                  p.order_no == 0),
+                                  p.Order_no == 0),
             updated), Times.Once);
     }
 
@@ -104,7 +104,7 @@ public class PackedTests
         mockRepository.Setup(r => r.UpdateAsync(
                 It.Is<Packed>(p => p.Meal_id == mealId &&
                                       p.Ingredient_id == ingredientId &&
-                                      p.order_no == 0),
+                                      p.Order_no == 0),
                 updated))
             .ReturnsAsync(0);
 
@@ -117,7 +117,7 @@ public class PackedTests
         mockRepository.Verify(r => r.UpdateAsync(
             It.Is<Packed>(p => p.Meal_id == mealId &&
                                   p.Ingredient_id == ingredientId &&
-                                  p.order_no == 0),
+                                  p.Order_no == 0),
             updated), Times.Once);
     }
 
@@ -163,7 +163,7 @@ public class PackedTests
         {
             Meal_id = mealId,
             Ingredient_id = ingredientId,
-            order_no = orderNo
+            Order_no = orderNo
         };
     }
 }
