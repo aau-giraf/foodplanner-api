@@ -11,7 +11,8 @@ public class AiApi(HttpClient httpClient, IConfiguration configuration) : IAiApi
 	private readonly string BASE_URL = configuration["Infisical:AI_BASE_URL"]
 		?? throw new InvalidOperationException("AI base URL is missing.");
 
-	public async Task<string> CreateImage(int userId, string prompt) {
+	public async Task<string> CreateImage(int userId, string prompt)
+	{
 		// Generate UUID v7 for ImgId
 		var imageId = Guid.CreateVersion7(DateTimeOffset.UtcNow).ToString();
 
@@ -20,9 +21,9 @@ public class AiApi(HttpClient httpClient, IConfiguration configuration) : IAiApi
 			JsonSerializer.Serialize(new CreateImageDTO
 			{
 				Prompt = prompt,
-				MapId = userId,
-				Type = "CitizenID",
-				ImgId = imageId,
+				MapID = userId,
+				IdType = "citizenid",
+				ImgID = imageId,
 				OriginApp = "FP"
 			}),
 			Encoding.UTF8,
@@ -30,7 +31,7 @@ public class AiApi(HttpClient httpClient, IConfiguration configuration) : IAiApi
 		);
 
 		// Send request to AI's API
-		string url = $"{BASE_URL}/create-image";
+		string url = $"{BASE_URL}/api/image-generation";
 		using HttpResponseMessage res = await httpClient.PostAsync(
 			url, 
 			jsonContent
