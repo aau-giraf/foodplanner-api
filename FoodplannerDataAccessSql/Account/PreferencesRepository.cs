@@ -15,11 +15,11 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
 
         return await executor.QuerySingleAsync<int>(sql, new
         {
-            entity.Child_id,
-            entity.Rating,
-            entity.Food_name,
-            entity.Date,
-            entity.Food_image_id
+            Child_id = entity.Child_id,
+            Rating = entity.Rating,
+            Food_name = entity.Food_name,
+            Date = entity.Date,
+            Food_image_id = entity.Food_image_id
         });
     }
 
@@ -31,18 +31,18 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
 
         return await executor.QuerySingleAsync<int>(sql, new
         {
-            entity.Id,
-            entity.Rating,
-            entity.Food_name,
-            entity.Date,
-            entity.Food_image_id
+            Id = entity.Id,
+            Rating = entity.Rating,
+            Food_name = entity.Food_name,
+            Date = entity.Date,
+            Food_image_id = entity.Food_image_id
         });
     }
 
     // Method for deleting preferences
     public async Task<int> DeleteAsync(int preferenceId)
     {
-        var sql = "DELETE FROM preferences WHERE id = @id";
+        var sql = "DELETE FROM preferences WHERE id = @Id";
         return await executor.ExecuteAsync(sql, new {Id = preferenceId});
     }
 

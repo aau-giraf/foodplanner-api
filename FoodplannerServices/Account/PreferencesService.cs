@@ -5,7 +5,7 @@ using FoodplannerModels.Preferences;
 
 namespace FoodplannerServices.Account;
 
-public class PreferencsService(IPreferencesRepository preferencesRepository) : IPreferencesService
+public class PreferencesService(IPreferencesRepository preferencesRepository) : IPreferencesService
 {
     // Method for creating a preference
     // Returns a preference with an ID
