@@ -92,7 +92,7 @@ public class UsersController(IUserService userService, IAuthService authService)
         }
         try
         {
-            var result = await userService.GetJWTByEmailAndPasswordAsync(login.Email, login.Password);
+            var result = await userService.GetJWTByEmailAndPasswordAsync(login.Username, login.Password);
             if (result != null)
             {
                 return Ok(result);

@@ -118,12 +118,12 @@ public class UsersControllerTests
 
         var login = new LoginDTO()
         {
-            Email = "test1234@123456789.com",
+            Username = "test1234@123456789.com",
             Password = "wrongPassword"
         };
 
         mockUserService
-            .Setup(s => s.GetJWTByEmailAndPasswordAsync(login.Email, login.Password))
+            .Setup(s => s.GetJWTByEmailAndPasswordAsync(login.Username, login.Password))
             .ReturnsAsync(new UserCredsDTO
             {
                 JWT = "jwt-token",
@@ -151,12 +151,12 @@ public class UsersControllerTests
 
         var loginDto = new LoginDTO()
         {
-            Email = "invalid@example.com",
+            Username = "invalid@example.com",
             Password = "wrongpassword"
         };
 
         mockUserService
-            .Setup(s => s.GetJWTByEmailAndPasswordAsync(loginDto.Email, loginDto.Password))
+            .Setup(s => s.GetJWTByEmailAndPasswordAsync(loginDto.Username, loginDto.Password))
             .ReturnsAsync((UserCredsDTO?)null);
 
         var controller = new UsersController(mockUserService.Object, authService.Object);
@@ -183,12 +183,12 @@ public class UsersControllerTests
 
         var loginDto = new LoginDTO()
         {
-            Email = "test@example.com",
+            Username = "test@example.com",
             Password = "password123"
         };
 
         mockUserService
-            .Setup(s => s.GetJWTByEmailAndPasswordAsync(loginDto.Email, loginDto.Password))
+            .Setup(s => s.GetJWTByEmailAndPasswordAsync(loginDto.Username, loginDto.Password))
             .ThrowsAsync(new InvalidOperationException("An unexpected error occurred"));
 
         var controller = new UsersController(mockUserService.Object, authService.Object);
