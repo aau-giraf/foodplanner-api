@@ -131,7 +131,7 @@ public class UserService(IUserRepository userRepository, IAuthService authServic
         // Generate CORE JWT
         string coreJWT = await coreApi.LoginCore( new LoginDTO
         {
-            Email = email,
+            Username = email,
             Password = password
         });
 
@@ -184,7 +184,7 @@ public class UserService(IUserRepository userRepository, IAuthService authServic
         // Generate CORE JWT (currently uncompatible)
         string coreJWT = await coreApi.LoginCore( new LoginDTO
         {
-            Email = "not",
+            Username = "not",
             Password = "compatible"
         });
 
