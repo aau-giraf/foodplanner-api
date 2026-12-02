@@ -17,8 +17,8 @@ public class TagController(ITagService tagService, IFoodImageService foodImageSe
     // When success returns 201, when failed returns 400
     [HttpPost]
     [Authorize(Roles = "Parent, Teacher")]
-    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponseDTO), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(Tag), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateTag([FromBody] Tag tagDTO)
     {
         // Validate the model state to ensure the incoming data is valid
@@ -27,7 +27,7 @@ public class TagController(ITagService tagService, IFoodImageService foodImageSe
             return BadRequest(ModelState);
         }
         
-        var id = await tagService.CreateTagAsync(tagDTO.Category_id, tagDTO.Ingredient_id);
+        var id = await tagService.CreateTagAsync(tagDTO.Ingredient_id, tagDTO.Category_id);
         if (id > 0)
         {
             return Created(string.Empty, id);

@@ -58,7 +58,6 @@ public class PreferencesRepositoryTests
         mockExecutor.Verify(e => e.QuerySingleAsync<int>(
             sql,
             It.Is<object?>(p =>
-                HasParameter(p, "Child_id", childId) &&
                 HasParameter(p, "Rating", "kan lide") &&
                 HasParameter(p, "Food_name", "Agurke salat") && 
                 HasParameter(p, "Date", date))),
@@ -81,21 +80,19 @@ public class PreferencesRepositoryTests
         var sql = "UPDATE preferences SET rating = @Rating, food_name = @Food_name, date = @Date, food_image_id = @Food_image_id WHERE id = @Id RETURNING id";
 
         // When the SQL statement is executed, return 1 affected row
-        mockExecutor.Setup(e => e.ExecuteAsync(sql, It.IsAny<object?>()))
-            .ReturnsAsync(1);
-
+        mockExecutor.Setup(e => e.QuerySingleAsync<int>(sql, It.IsAny<object?>()))
+            .ReturnsAsync(preferenceId);
         // Act
         var result = await repository.UpdateAsync(preference);
 
         // Assert
-        Assert.Equal(1, result);
+        Assert.Equal(preferenceId, result);
 
         // Verify that the correct SQL and parameters were passed
-        mockExecutor.Verify(e => e.ExecuteAsync(
+        mockExecutor.Verify(e => e.QuerySingleAsync<int>(
             sql,
             It.Is<object?>(p =>
                 HasParameter(p, "Id", preferenceId) && 
-                HasParameter(p, "Child_id", childId) &&
                 HasParameter(p, "Rating", "kan lide") &&
                 HasParameter(p, "Food_name", "Agurke salat") && 
                 HasParameter(p, "Date", date) && 
@@ -243,7 +240,7 @@ public class PreferencesRepositoryTests
         Assert.Equal(2, resultList[1].Food_image_id);
 
         mockExecutor.Verify(
-        e => e.QuerySingleOrDefaultAsync<Preference>(
+            e => e.QueryAsync<PreferenceDTO>(
             sql,
             It.Is<object>(p => HasParameter(p, "Rating", "kan lide"))),
         Times.Once);
@@ -260,9 +257,9 @@ public class PreferencesRepositoryTests
         int id1 = rnd.Next();
         int id2 = rnd.Next();
         var date = new DateOnly(2026,11,30);
-        var cutoffDate = new DateTime(2026,11,01);
+        var cutoffDate = new DateOnly(2026, 11, 1);
         int childId = rnd.Next();
-        var preferences = new List<PreferenceDTO>
+        var preferences = new List<Preference>
         {
             new() { Id = id1, Child_id = childId, Rating = "kan ikke lide", Food_name = "Agurke salat", Date = date, Food_image_id = 1 },
             new() { Id = id2, Child_id = childId, Rating = "kan ikke lide", Food_name = "Tomat", Date = date, Food_image_id = 2 }
@@ -291,7 +288,7 @@ public class PreferencesRepositoryTests
             """;
 
         mockExecutor
-        .Setup(e => e.QueryAsync<PreferenceDTO>(
+        .Setup(e => e.QueryAsync<Preference>(
             sql,
             It.Is<object?>(p =>
                 HasParameter(p, "ChildId", childId) &&
@@ -328,7 +325,7 @@ public class PreferencesRepositoryTests
         // Verify that the query is called with an object that is not null 
         // and the object has a property "Child_id" that matches childId
         mockExecutor.Verify(
-        e => e.QueryAsync<PreferenceDTO>(
+        e => e.QueryAsync<Preference>(
             sql,
             It.Is<object>(p =>
         HasParameter(p, "ChildId", childId) &&

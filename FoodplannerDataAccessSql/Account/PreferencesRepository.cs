@@ -64,7 +64,7 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
     public async Task<IEnumerable<Preference>> GetRetryCandidatesAsync(
         int childId,
         string dislikedRating,
-        DateTime cutoffDate,
+        DateOnly cutoffDate,
         int limit)
     {
         var sql = """
