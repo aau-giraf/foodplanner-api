@@ -16,7 +16,7 @@ public class AddPreferencesTable : Migration
             .WithColumn("food_image_id").AsInt32().Nullable()
             .WithColumn("food_name").AsString(100).NotNullable()
             .WithColumn("rating").AsString(100).NotNullable()
-            .WithColumn("date").AsDateTime().NotNullable();
+            .WithColumn("date").AsDate().NotNullable();
         }
 
         public override void Down()

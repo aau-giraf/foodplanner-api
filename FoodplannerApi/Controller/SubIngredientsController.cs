@@ -64,7 +64,7 @@ public class SubIngredientsController(SubIngredientService subIngredientService,
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update([FromBody] SubIngredient newSubIngredient, int parent_id, int child_id)
     {
-        var oldSubIngredient = new SubIngredient { Parent_id = parent_id, Child_id = child_id, order_no = 0};
+        var oldSubIngredient = new SubIngredient { Parent_id = parent_id, Child_id = child_id, Order_no = 0};
         var result = await subIngredientService.UpdateSubIngredientAsync(oldSubIngredient, newSubIngredient);
         if (result > 0)
         {
