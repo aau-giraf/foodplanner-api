@@ -12,6 +12,7 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     // Creates a new preference from PreferenceDTO
     // When success returns 201, when failed returns 400
     [HttpPost]
+    [Authorize(Roles = "Parent, Teacher")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreatePreferencesAsync([FromBody] CreatePreferenceDTO createPreference)
@@ -52,20 +53,21 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     }
 
     // URL: api/Preferences/DeletePreferencesAsync/{id}
-    // Deletes a preferences with given ID.
-    // Returns 200 OK when successful, or 400 Bad Request if the input is invalid
+    // Deletes a preference with the given ID
+    // Returns 200 OK when successful, or 404 Not Found if the preference does not exist
     [HttpDelete("{id}")]
     [Authorize(Roles = "Parent, Teacher")]
-    [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> DeletePreferencesAsync([FromBody] int preferenceId)
+    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePreferencesAsync(int id)
     {
-        var result = await preferencesService.DeletePreferencesAsync(preferenceId);
+        var result = await preferencesService.DeletePreferencesAsync(id);
+
         if (result > 0)
         {
             return Ok(result);
         }
-        return NotFound(); 
+        return NotFound();
     }
 
     // URL: api/Preference/GetPreferencesByChildId/{id}
@@ -94,7 +96,8 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     }
 
     // URL: api/Preferences/RecommendRetry/{childId}
-    // Retrieves previously disliked foods that can be recommended again
+    // Retrieves previously disliked foods that are eligible to be recommended again
+    // Returns 200 OK with a list of preferences, or 400 Bad Request if the child ID is invalid
     [HttpGet("{childId}")]
     [Authorize]
     [ProducesResponseType(typeof(IEnumerable<Preference>), StatusCodes.Status200OK)]

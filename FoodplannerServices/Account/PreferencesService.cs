@@ -13,10 +13,12 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
     {
         var preferences = new Preference
         {
-           Rating = createPreferences.Rating,
-           Food_name = createPreferences.Food_name,
+            Child_id = createPreferences.Child_id,
+            Rating = createPreferences.Rating,
+            Food_name = createPreferences.Food_name,
+            Date = createPreferences.Date,
+            Food_image_id = createPreferences.Food_image_id
         };
-
         return await preferencesRepository.InsertAsync(preferences);
     
     }
@@ -82,5 +84,5 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
             cutoffDate,
             RecommendationLimit
         );
-    }   
+    }
 }
