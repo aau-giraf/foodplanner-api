@@ -25,17 +25,21 @@ public class FoodImageServiceTests
         );
     }
 
-    // REMEMBER TO FIX LATER
-    /*
     [Fact]
     [Trait("Category", "Unit")]
-    public async void FoodImageIsCreatedWithCorrectUserId()
+    public async Task FoodImageIsCreatedWithCorrectUserId()
     {
-        var expectedUserId = 42;
-
-            var imageStream = new MemoryStream([0]);
-            var actualUserId = await foodImageService.CreateFoodImage(expectedUserId, imageStream, "someImage", "someType", imageStream.Length);
-            Assert.Equal(expectedUserId, actualUserId);
+		// Arrange
+        var userId = 42;
+		var expectedImageId = 21;
+		var imageStream = new MemoryStream([0]);
+        _mockFoodImageRepository
+            .Setup(repo => repo.InsertAsync(It.IsAny<FoodImage>()))
+            .ReturnsAsync(expectedImageId);
+		// Act
+		var actualImageId = await _foodImageService.CreateFoodImage(userId, imageStream, "someImage", "someType", imageStream.Length);
+		
+		// Assert
+		Assert.Equal(expectedImageId, actualImageId);
     }
-    */
 }
