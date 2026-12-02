@@ -179,6 +179,8 @@ public class MealTest : IDisposable
             await testData.DeleteTestMealByNameAsync(name);
         }
     }
+
+    //this test indirectly also tests the read functionality for packed, because currently packed read does not have an endpoint
     [Fact]
     [Trait("Category", "E2E")]
     public async Task Get_GetMeal()

@@ -26,6 +26,7 @@ public class PackedTest : IDisposable
     {
         client.Dispose();
     }
+    // Packed Currently do not have a read endpoint, but read for pact has been indirectly tested in the meal read functionality
 
     [Fact]
     [Trait("Category", "E2E")]
