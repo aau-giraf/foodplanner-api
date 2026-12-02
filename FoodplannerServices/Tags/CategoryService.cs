@@ -27,6 +27,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
         return await categoryRepository.InsertAsync(category);
     }
 
+    //Method for getting all Categories
     public async Task<IEnumerable<Category>> GetAllCategoriesAsync()
     {
         try
