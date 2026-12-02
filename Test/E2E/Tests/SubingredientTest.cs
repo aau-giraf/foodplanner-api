@@ -206,4 +206,72 @@ public class SubingredientTest : IDisposable
             await testData.DeleteTestIngredientByNameAsync(name_child);
         }
     }
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task GetByParentId_GetSubIngredients()
+    {
+        // Arrange
+        int ingredient_parent_id = 0;
+        string ingredient_parent_name = "E2E_Read_Ingredient_Parent";
+        int ingredient_child1_id = 0;
+        string ingredient_child1_name = "E2E_Read_Ingredient_Child_1";
+        int ingredient_child2_id = 0;
+        string ingredient_child2_name = "E2E_Read_Ingredient_Child_2";
+
+        try
+        {
+            // Insert parent ingredient
+            ingredient_parent_id = await testData.InsertTestIngredientAsync(ingredient_parent_name, UserId);
+            // Insert first child ingredient
+            ingredient_child1_id = await testData.InsertTestIngredientAsync(ingredient_child1_name, UserId);
+            // Insert second child ingredient
+            ingredient_child2_id = await testData.InsertTestIngredientAsync(ingredient_child2_name, UserId);
+            // Insert subingredient relations
+            await testData.InsertTestSubIngredientAsync(ingredient_parent_id, ingredient_child2_id, 2);
+            await testData.InsertTestSubIngredientAsync(ingredient_parent_id, ingredient_child1_id, 1);
+            // Act
+            // Act
+            using var response = await client.GetAsync($"/api/SubIngredients/GetByParentId/{ingredient_parent_id}");
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var result = await response.Content.ReadFromJsonAsync<List<SubIngredient>>();
+
+            Assert.NotNull(result);
+
+            // Assert returned subingredient relations
+            Assert.Equal(2, result.Count);
+
+            // First subingredient
+            Assert.Equal(ingredient_parent_id, result[0].Parent_id);
+            Assert.Equal(ingredient_child1_id, result[0].Child_id);
+            Assert.Equal(1, result[0].Order_no);
+
+            // Second subingredient
+            Assert.Equal(ingredient_parent_id, result[1].Parent_id);
+            Assert.Equal(ingredient_child2_id, result[1].Child_id);
+            Assert.Equal(2, result[1].Order_no);
+        }
+        finally
+        {
+            // Cleanup subingredient relations
+            if (ingredient_parent_id > 0 && ingredient_child1_id > 0)
+            {
+                await testData.DeleteTestSubIngredientAsync(
+                    ingredient_parent_id, ingredient_child1_id);
+            }
+
+            if (ingredient_parent_id > 0 && ingredient_child2_id > 0)
+            {
+                await testData.DeleteTestSubIngredientAsync(
+                    ingredient_parent_id, ingredient_child2_id);
+            }
+
+            // Cleanup ingredients
+            await testData.DeleteTestIngredientByNameAsync(ingredient_parent_name);
+            await testData.DeleteTestIngredientByNameAsync(ingredient_child1_name);
+            await testData.DeleteTestIngredientByNameAsync(ingredient_child2_name);
+        }
+    }
+
 }

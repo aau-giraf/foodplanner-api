@@ -172,4 +172,39 @@ public class IngredientTest : IDisposable
             await testData.DeleteTestIngredientByNameAsync(name);
         }
     }
+
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Get_GetIngredient()
+    {
+        // Arrange
+        int ingredient_id = 0;
+        string ingredient_name = "E2E_Read_Ingredient";
+        try
+        {
+            // Insert ingredient
+            ingredient_id = await testData.InsertTestIngredientAsync(ingredient_name, UserId);
+            // Act
+            using var response = await client.GetAsync($"/api/Ingredients/Get/{ingredient_id}");
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var result = await response.Content.ReadFromJsonAsync<Ingredient>();
+
+            Assert.NotNull(result);
+
+            // Assert returned ingredient data
+            Assert.Equal(ingredient_id, result.Id);
+            Assert.Equal(ingredient_name, result.Name);
+            Assert.Equal(UserId, result.User_id);
+            Assert.Null(result.Image_id);
+            Assert.False(result.Is_stock_img);
+        }
+        finally
+        {
+            // Cleanup ingredient
+            await testData.DeleteTestIngredientByNameAsync(ingredient_name);
+        }
+    }
+
 }
