@@ -73,9 +73,8 @@ public class PreferencesService(IPreferencesRepository preferencesRepository) : 
     // Retrieves previously disliked foods that can be recommended again
     public async Task<IEnumerable<Preference>> RecommendRetryAsync(int childId)
     {
-        var cutoffDate = DateTime.SpecifyKind(
-            DateTime.UtcNow.AddDays(-RetryAfterDays),
-            DateTimeKind.Unspecified
+        var cutoffDate = DateOnly.FromDateTime(
+            DateTime.UtcNow.AddDays(-RetryAfterDays)
         );
 
         return await preferencesRepository.GetRetryCandidatesAsync(

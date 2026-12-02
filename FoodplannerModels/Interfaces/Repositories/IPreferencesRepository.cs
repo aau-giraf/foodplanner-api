@@ -15,7 +15,7 @@ public interface IPreferencesRepository
     Task<IEnumerable<Preference>> GetRetryCandidatesAsync(
         int childId,
         string dislikedRating,
-        DateTime cutoffDate,
+        DateOnly cutoffDate,
         int limit
     );
 }
