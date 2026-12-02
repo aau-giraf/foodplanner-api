@@ -179,5 +179,73 @@ public class MealTest : IDisposable
             await testData.DeleteTestMealByNameAsync(name);
         }
     }
+    [Fact]
+    [Trait("Category", "E2E")]
+    public async Task Get_GetMeal()
+    {
+        // Arrange
+        int meal_id = 0;
+        string meal_name = "E2E_Read_Meal";
+        DateOnly date = new DateOnly(2026, 11, 2);
+        bool template = false;
+
+        int ingredient1_id = 0;
+        string ingredient1_name = "E2E_Read_Ingredient_1";
+        int ingredient2_id = 0;
+        string ingredient2_name = "E2E_Read_Ingredient_2";
+        try
+        {
+            // Insert meal
+            meal_id = await testData.InsertTestMealAsync(meal_name, UserId, date, template);
+            // Insert first ingredient
+            ingredient1_id = await testData.InsertTestIngredientAsync(ingredient1_name, UserId);
+            // Insert second ingredient
+            ingredient2_id = await testData.InsertTestIngredientAsync(ingredient2_name, UserId);
+            // Insert packed relations
+            await testData.InsertTestPackedAsync(meal_id, ingredient1_id, 1);
+            await testData.InsertTestPackedAsync(meal_id, ingredient2_id, 2);
+            // Act
+            using var response = await client.GetAsync($"/api/Meals/Get/{meal_id}");
+            // Assert HTTP response
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var result = await response.Content.ReadFromJsonAsync<MealWithIngredientsDTO>();
+
+            Assert.NotNull(result);
+
+            // Assert returned meal data
+            Assert.Equal(meal_id, result.Id);
+            Assert.Equal(meal_name, result.Name);
+            Assert.Equal(UserId, result.User_id);
+            Assert.Equal(date, result.Date);
+            Assert.Equal(template, result.Template);
+            Assert.Null(result.Image_id);
+
+            // Assert returned ingredients
+            Assert.NotNull(result.Ingredients);
+            Assert.Equal(2, result.Ingredients.Count());
+        }
+        finally
+        {
+            // Cleanup packed relations
+            if (meal_id > 0 && ingredient1_id > 0)
+            {
+                await testData.DeleteTestPackedAsync(meal_id, ingredient1_id);
+            }
+
+            if (meal_id > 0 && ingredient2_id > 0)
+            {
+                await testData.DeleteTestPackedAsync(meal_id, ingredient2_id);
+            }
+
+            // Cleanup meal
+            await testData.DeleteTestMealByNameAsync(meal_name);
+
+            // Cleanup ingredients
+            await testData.DeleteTestIngredientByNameAsync(ingredient1_name);
+            await testData.DeleteTestIngredientByNameAsync(ingredient2_name);
+        }
+    }
+
 }
 
