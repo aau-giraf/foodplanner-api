@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace Test.Integration.Seeder;
 
-[Collection("IntegrationDatabase")]
+[Collection("Database")]
 public class FoodplannerSeederIntegrationTests
 {
     private readonly DatabaseFixture fixture;

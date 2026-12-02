@@ -5,7 +5,7 @@ using Npgsql;
 
 namespace Test.Integration.Repositories;
 
-[Collection("IntegrationDatabase")]
+[Collection("Database")]
 public class PackedTests
 {
     private readonly PostgreSQLConnectionFactory connectionFactory;
@@ -34,9 +34,9 @@ public class PackedTests
         };
         List<Packed> packed = new List<Packed>
         {
-            new Packed { Meal_id = 0, Ingredient_id = 0, order_no = 2},
-            new Packed { Meal_id = 0, Ingredient_id = 1, order_no = 1},
-            new Packed { Meal_id = 1, Ingredient_id = 2, order_no = 1}
+            new Packed { Meal_id = 0, Ingredient_id = 0, Order_no = 2},
+            new Packed { Meal_id = 0, Ingredient_id = 1, Order_no = 1},
+            new Packed { Meal_id = 1, Ingredient_id = 2, Order_no = 1}
         };
 
         try
@@ -53,11 +53,11 @@ public class PackedTests
             Assert.Contains(resultList, item =>
                 item.Meal_id == createdIds[0][0] &&
                 item.Ingredient_id == createdIds[1][1] &&
-                item.order_no == 1);
+                item.Order_no == 1);
             Assert.Contains(resultList, item =>
                 item.Meal_id == createdIds[0][0] &&
                 item.Ingredient_id == createdIds[1][0] &&
-                item.order_no == 2);
+                item.Order_no == 2);
         }
         finally
         {
@@ -91,7 +91,7 @@ public async Task InsertAsync()
         {
             Meal_id = createdIds[0][0],
             Ingredient_id = createdIds[1][0],
-            order_no = 1
+            Order_no = 1
         };
 
         // Act
@@ -116,7 +116,7 @@ public async Task InsertAsync()
         Assert.True(await reader.ReadAsync());
         Assert.Equal(packed.Meal_id, reader.GetInt32(0));
         Assert.Equal(packed.Ingredient_id, reader.GetInt32(1));
-        Assert.Equal(packed.order_no, reader.GetInt32(2));
+        Assert.Equal(packed.Order_no, reader.GetInt32(2));
 
         Assert.False(await reader.ReadAsync());
     }
@@ -144,16 +144,16 @@ public async Task InsertAsync()
         };
         List<Packed> packed = new List<Packed>
         {
-            new Packed { Meal_id = 0, Ingredient_id = 0, order_no = 2},
-            new Packed { Meal_id = 0, Ingredient_id = 1, order_no = 1},
-            new Packed { Meal_id = 1, Ingredient_id = 2, order_no = 1}
+            new Packed { Meal_id = 0, Ingredient_id = 0, Order_no = 2},
+            new Packed { Meal_id = 0, Ingredient_id = 1, Order_no = 1},
+            new Packed { Meal_id = 1, Ingredient_id = 2, Order_no = 1}
         };
 
         try
         {
             var createdIds = await SetupTestEnvironmentAsync(meals, ingredients, packed);
-            Packed oldPacked = new Packed { Meal_id = createdIds[0][1], Ingredient_id = createdIds[1][2], order_no = 1 };
-            Packed newPacked = new Packed { Meal_id = createdIds[0][0], Ingredient_id = createdIds[1][2], order_no = 0 };
+            Packed oldPacked = new Packed { Meal_id = createdIds[0][1], Ingredient_id = createdIds[1][2], Order_no = 1 };
+            Packed newPacked = new Packed { Meal_id = createdIds[0][0], Ingredient_id = createdIds[1][2], Order_no = 0 };
 
             // Act
             var result = await repository.UpdateAsync(oldPacked, newPacked);
@@ -164,7 +164,7 @@ public async Task InsertAsync()
             Assert.Contains(packedFromMeal, item =>
                 item.Meal_id == newPacked.Meal_id &&
                 item.Ingredient_id == newPacked.Ingredient_id &&
-                item.order_no == newPacked.order_no);
+                item.Order_no == newPacked.Order_no);
             var resultList = packedFromMeal.ToList();
             Assert.Equal(3, resultList.Count);
         }
@@ -192,15 +192,15 @@ public async Task InsertAsync()
         };
         List<Packed> packed = new List<Packed>
         {
-            new Packed { Meal_id = 0, Ingredient_id = 0, order_no = 2},
-            new Packed { Meal_id = 0, Ingredient_id = 1, order_no = 1},
-            new Packed { Meal_id = 1, Ingredient_id = 2, order_no = 1}
+            new Packed { Meal_id = 0, Ingredient_id = 0, Order_no = 2},
+            new Packed { Meal_id = 0, Ingredient_id = 1, Order_no = 1},
+            new Packed { Meal_id = 1, Ingredient_id = 2, Order_no = 1}
         };
 
         try
         {
             var createdIds = await SetupTestEnvironmentAsync(meals, ingredients, packed);
-            Packed toDelete = new Packed { Meal_id = createdIds[0][0], Ingredient_id = createdIds[1][1], order_no = 1 };
+            Packed toDelete = new Packed { Meal_id = createdIds[0][0], Ingredient_id = createdIds[1][1], Order_no = 1 };
 
             // Act
             var result = await repository.DeleteAsync(toDelete);
@@ -211,7 +211,7 @@ public async Task InsertAsync()
             Assert.DoesNotContain(packedFromMeal, item =>
                 item.Meal_id == toDelete.Meal_id &&
                 item.Ingredient_id == toDelete.Ingredient_id &&
-                item.order_no == toDelete.order_no);
+                item.Order_no == toDelete.Order_no);
             var resultList = packedFromMeal.ToList();
             Assert.Single(resultList);
         }
@@ -278,7 +278,7 @@ public async Task InsertAsync()
 
                 insertCommand.Parameters.AddWithValue("meal_id", meal_ids[packed[i].Meal_id]);
                 insertCommand.Parameters.AddWithValue("ingredient_id", ingredient_ids[packed[i].Ingredient_id]);
-                insertCommand.Parameters.AddWithValue("order_no", packed[i].order_no);
+                insertCommand.Parameters.AddWithValue("order_no", packed[i].Order_no);
 
                 await insertCommand.ExecuteNonQueryAsync();
             }

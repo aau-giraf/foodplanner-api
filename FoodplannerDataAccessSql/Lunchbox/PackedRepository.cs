@@ -22,7 +22,7 @@ public class PackedRepository(IDapperExecutor executor) : IPackedRepository
         {
             MealId = entity.Meal_id,
             IngredientId = entity.Ingredient_id,
-            OrderNumber = entity.order_no
+            OrderNumber = entity.Order_no
         });
     }
 
@@ -35,7 +35,7 @@ public class PackedRepository(IDapperExecutor executor) : IPackedRepository
         {
             NewMealId = New.Meal_id,
             NewIngredientId = New.Ingredient_id,
-            NewOrderNumber = New.order_no,
+            NewOrderNumber = New.Order_no,
             OldMealId = Old.Meal_id,
             OldIngredientId = Old.Ingredient_id
         });
