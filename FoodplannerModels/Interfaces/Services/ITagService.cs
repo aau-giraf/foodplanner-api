@@ -8,7 +8,7 @@ namespace FoodplannerServices.Tags;
 // Interface for Tag Service 
 public interface ITagService
 {
-    Task<int> CreateTagAsync(int category_id, int ingredient_id);
+    Task<int> CreateTagAsync(int ingredient_id, int category_id);
 
     Task<IEnumerable<FoodImage>> GetImagesFromTagsAsync(string tags);
 }

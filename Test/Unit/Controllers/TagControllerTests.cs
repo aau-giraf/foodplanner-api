@@ -1,24 +1,106 @@
 using FoodplannerApi.Controller;
-using FoodplannerModels.Auth;
 using FoodplannerModels.Image;
+using FoodplannerModels.Lunchbox;
+using FoodplannerModels.Tags;
 using FoodplannerServices.Image;
 using FoodplannerServices.Tags;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using Xunit;
 
+// Adds TagControllerTest to the ../Test/Unit namespace
 namespace Test.Unit.Controller;
 
 public class TagControllerTests
 {
-    private readonly Mock<ITagService> mockTagService = new();
-    private readonly Mock<IFoodImageService> mockFoodImageService = new();
-    private readonly TagController tagController;
+    // Mocks the service files 
+    private readonly Mock<ITagService> _mockTagService;
+    private readonly Mock<IFoodImageService> _mockFoodImageService = new();
+    // Controller instance
+    private readonly TagController _tagController;
 
     public TagControllerTests()
     {
-        tagController = new TagController(mockTagService.Object, mockFoodImageService.Object);
+        // Initialize mock service
+        _mockTagService = new Mock<ITagService>();
+        // Injects mock service into the controller
+        _tagController = new TagController(_mockTagService.Object, _mockFoodImageService.Object);
     }
+
+    // Test for Create Tag
+    // Returns Http Response 200 Created 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task CreateTag_ReturnsCreatedResult()
+    {
+        // Arrange
+        // Create a new ingredient, category and tag
+        var ingredient = new Ingredient
+        {
+            Id = 6,
+            Name = "Revet Ost",
+            User_id = 4   
+        };
+
+        var category = new Category
+        {
+            Id = 3,
+            Name = "Mejeri",
+            Main = true
+        };
+        
+        var createTag = new Tag
+        {
+            Ingredient_id = ingredient.Id,
+            Category_id = category.Id
+        };
+
+        _mockTagService.Setup(repo => repo.CreateTagAsync(createTag.Ingredient_id, createTag.Category_id)).ReturnsAsync(1);
+
+        // Act
+        var result = await _tagController.CreateTag(createTag);
+
+        // Assert
+        // Verify that the result is 200 Created
+        Assert.IsType<CreatedResult>(result);
+    } 
+
+    // Test for Create Tag
+    // Returns Http Response 400 Bad Request
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task CreateTag_ReturnsBadRequestResult()
+    {
+        // Arrange
+        // Create a new ingredient, category and tag
+        var ingredient = new Ingredient
+        {
+            Id = 6,
+            Name = "Revet Ost",
+            User_id = 4   
+        };
+
+        var category = new Category
+        {
+            Id = 3,
+            Name = "Mejeri",
+            Main = true
+        };
+        
+        var createTag = new Tag
+        {
+            Ingredient_id = ingredient.Id,
+            Category_id = category.Id
+        };
+
+        _mockTagService.Setup(repo => repo.CreateTagAsync(createTag.Ingredient_id, createTag.Category_id)).ReturnsAsync(0);
+
+        // Act
+        var result = await _tagController.CreateTag(createTag);
+
+        // Assert
+        // Verify that the result is 400 Bad Request
+        Assert.IsType<BadRequestResult>(result);
+    } 
 
     [Fact]
     [Trait("Category", "Unit")]
@@ -32,10 +114,10 @@ public class TagControllerTests
             new() { Id = 2, ImageName = "Cheese", ImageData = imageData, ImageFileType = "png", Size = 4},
         };
         string tags = "frugt og grønt, mejeri";
-        mockTagService.Setup(service => service.GetImagesFromTagsAsync(tags)).ReturnsAsync(images);
+        _mockTagService.Setup(service => service.GetImagesFromTagsAsync(tags)).ReturnsAsync(images);
 
         // Act
-        var result = await tagController.GetImagesFromTags(tags);
+        var result = await _tagController.GetImagesFromTags(tags);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result);
@@ -53,7 +135,7 @@ public class TagControllerTests
         Assert.Equal(imageData, returnedImages[1].ImageData);
         Assert.Equal("png", returnedImages[1].ImageFileType);
         Assert.Equal(4, returnedImages[1].Size);
-        mockTagService.Verify(service => service.GetImagesFromTagsAsync(tags), Times.Once);
+        _mockTagService.Verify(service => service.GetImagesFromTagsAsync(tags), Times.Once);
     }    
 
 }
