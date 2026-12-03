@@ -40,7 +40,7 @@ public class CoreClassroomPactTests
             .WithHeader("Content-Type", "application/json; charset=utf-8")
             .WithJsonBody(Match.MinType(new
             {
-                classId = Match.Integer(1), 
+                classId = Match.Integer(1),
                 className = Match.Regex("1.Y", @"[0-9]\.[A-Z]"), // matches class names of the form "1.A", "2.B", "3.Y" etc.
             }, 1));
 
@@ -59,4 +59,31 @@ public class CoreClassroomPactTests
             Assert.Equal("1.Y", classroom.ClassName);
         });
     }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task createClassroomInOrganization_satisfies_the_contract_with_core()
+    {
+        _pact
+            // The body below requires at least one classroom. The provider state tells core to seed one before verifying.
+            .UponReceiving("Create a classroom") // Description
+            .WithRequest(HttpMethod.Post, "/legacy/foodplanner/api/Classrooms/Create")
+            .WillRespond() // indicator that the next information is the response
+            .WithStatus(HttpStatusCode.OK)
+            .WithHeader("Content-Type", "application/json; charset=utf-8");
+
+        //VerifyAsync starts mock server, to run code against is and stop running when the test passes. 
+        //For a passed test it compares the response object to what is required from core-v2.
+        await _pact.VerifyAsync(async context =>
+        {
+            // instantiating an http client where the base address, typically localhost or the ip addr. of an actual server, is the Pact mock server
+            using var http = new HttpClient { BaseAddress = context.MockServerUri }; // context.MockServerUri is the mock server provided by Pact
+            var client = new CoreClient(http);
+            
+            var classroom = Assert.Single(await client.CreateClassInOrganization());
+
+        });
+    }
+
 }
+
