@@ -158,9 +158,9 @@ public class ImagesControllerTests
     {
         // Arrange
         string token = "valid JWT token";
-        int imageId = 12345;
+        string imageId = "image-id-123";
         mockAuthService.Setup(auth => auth.RetrieveCoreTokenFromJwtToken(token)).Returns("123");
-        mockFoodImageService.Setup(service => service.DeleteAiImage(It.IsAny<DeleteImageDTO>())).ReturnsAsync("deleted image with UUID: " + imageId);
+        mockFoodImageService.Setup(service => service.DeleteAiImage("123", imageId)).ReturnsAsync("deleted image with UUID: " + imageId);
 
         // Act
         var result = await controller.DeleteAiImage(token, imageId);
@@ -178,9 +178,9 @@ public class ImagesControllerTests
     {
         // Arrange
         string token = "valid JWT token";
-        int imageId = 12345;
+        string imageId = "image-id-123";
         mockAuthService.Setup(auth => auth.RetrieveCoreTokenFromJwtToken(token)).Returns("123");
-        mockFoodImageService.Setup(service => service.DeleteAiImage(It.IsAny<DeleteImageDTO>())).ThrowsAsync(new Exception("Core API error"));
+        mockFoodImageService.Setup(service => service.DeleteAiImage("123", imageId)).ThrowsAsync(new Exception("Core API error"));
 
         // Act
         var result = await controller.DeleteAiImage(token, imageId);

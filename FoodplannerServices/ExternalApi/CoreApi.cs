@@ -52,11 +52,11 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 	}
 
 	// Deletes an AI generated image
-	public async Task<string> DeleteImage(DeleteImageDTO deleteImageDTO)
+	public async Task<string> DeleteImage(string coreToken, string imageId)
 	{
 		// Send request to CORES's API
-		string url = $"{BASE_URL}/images/{deleteImageDTO.ImageId}";
-		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", deleteImageDTO.CoreJWT);
+		string url = $"{BASE_URL}/images/{imageId}";
+		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", coreToken);
 		using HttpResponseMessage res = await httpClient.DeleteAsync(url);
 
 		// Check if the request was successful
@@ -66,14 +66,14 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 		}
 
 		// Return confirmation message
-		return "deleted image with UUID: " + deleteImageDTO.ImageId;
+		return "deleted image with UUID: " + imageId;
 	}
 
 	// Login to GIRAF CORE to recieve a JWT from them
 	public async Task<string> LoginCore(LoginDTO loginDTO)
 	{
 		// Code is currently commented out, as it requires an active connection to CORE.
-		// NOTE: CORE uses username instead of email, so unusable in production untill migration.
+		// REMEBER TO UNCOMMENT TESTS FOR THIS METHOD IN CoreApiTests.cs WHEN CORE IS INTEGRATED.
 		/*
 		// Generate request body
 		using StringContent jsonContent = new(
@@ -96,11 +96,17 @@ public class CoreApi(HttpClient httpClient, IConfiguration configuration) : ICor
 		}
 
 		// Extract JWT from cookie
-		var cookieHeader = res.Headers.GetValues("Set-Cookie");
-		var jwtCookie = cookieHeader.FirstOrDefault(cookie => cookie.StartsWith("jwt="));
+		if (!res.Headers.TryGetValues("Set-Cookie", out var cookieHeaders))
+		{
+			throw new HttpRequestException("Failed to retrieve cookie headers from CORE API response.");
+		}
+
+		var jwtCookie = cookieHeaders
+			.FirstOrDefault(cookie => cookie.StartsWith("jwt=", StringComparison.OrdinalIgnoreCase));
+
 		if (jwtCookie == null)
 		{
-			throw new HttpRequestException("CORE API did not return a JWT cookie.");
+			throw new HttpRequestException("Failed to retrieve JWT value from cookie headers in CORE API response.");
 		}
 
 		// Isolate string and return

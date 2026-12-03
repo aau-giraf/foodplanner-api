@@ -188,20 +188,15 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
     // Deletes an image previously generated through GIRAF AI
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin, Parent")]
-    public async Task<IActionResult> DeleteAiImage([FromHeader(Name = "Authorization")] string token, int id)
+    public async Task<IActionResult> DeleteAiImage([FromHeader(Name = "Authorization")] string token, string id)
     {
         // Generate body for delete request to CORE API
         string coreToken = authService.RetrieveCoreTokenFromJwtToken(token);
-        var deleteImageDTO = new DeleteImageDTO
-        {
-            ImageId = id,
-            CoreJWT = coreToken
-        };
 
         // Call CORE API to delete image
         try
         {
-            string res = await foodImageService.DeleteAiImage(deleteImageDTO);
+            string res = await foodImageService.DeleteAiImage(coreToken, id);
             return Ok(res);
         }
         catch (Exception ex)
