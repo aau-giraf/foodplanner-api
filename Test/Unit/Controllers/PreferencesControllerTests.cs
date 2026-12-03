@@ -22,7 +22,7 @@ public class PreferencesControllerTests
     }
 
     // Test for Create Preference
-    // Returns Http Response 200 Created 
+    // Returns Http Response 201 Created 
     [Fact]
     [Trait("Category", "Unit")]
     public async Task Create_ReturnsCreateResult()
@@ -44,7 +44,7 @@ public class PreferencesControllerTests
         var result = await _preferencesController.CreatePreferencesAsync(preference);
 
         // Assert
-        // Verify that the result is 200 Created
+        // Verify that the result is 201 Created
         Assert.IsType<CreatedResult>(result);
 
         // Verifies the data
@@ -87,40 +87,30 @@ public class PreferencesControllerTests
     {
         // Arrange
         int preferenceId = 1;
-        var OldPreference = new PreferenceDTO
+
+        var updatedPreference = new PreferenceDTO
         {
             Id = preferenceId,
             Child_id = 2,
-            Rating = "kan ikke lide",
-            Food_name ="Agurke salat",
-            Date = new DateOnly(2025,11,30),
+            Rating = "kan lide",
+            Food_name = "Agurke salat",
+            Date = new DateOnly(2025, 12, 1),
             Food_image_id = 1
         };
 
-         var updatedPreference = new PreferenceDTO
-        {
-            Id = preferenceId,
-            Child_id = OldPreference.Child_id,
-            Rating = "kan lide",
-            Food_name = OldPreference.Food_name,
-            Date = new DateOnly(2025,12,1),
-            Food_image_id = OldPreference.Food_image_id
-        };
+        _mockPreferenceService.Setup(service => service.UpdatePreferencesAsync(updatedPreference)).ReturnsAsync(preferenceId);
 
-        _mockPreferenceService.Setup(service => service.UpdatePreferencesAsync(updatedPreference)).ReturnsAsync(1);
-    
         // Act
         var result = await _preferencesController.UpdatePreferencesAsync(updatedPreference);
+
         // Assert
-        var  okResult = Assert.IsType<OkObjectResult>(result);
-        var returnedPreference = Assert.IsType<PreferenceDTO>(okResult.Value);
-        Assert.Equal(preferenceId, returnedPreference.Id);
-        Assert.Equal(2, returnedPreference.Child_id);
-        Assert.Equal("kan lide", returnedPreference.Rating);
-        Assert.Equal("Arguke salat", returnedPreference.Food_name);
-        Assert.Equal(new DateOnly(2025,11,30), returnedPreference.Date);
-        Assert.Equal(1, returnedPreference.Food_image_id);
-        _mockPreferenceService.Verify(service => service.UpdatePreferencesAsync(updatedPreference), Times.Once);
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var returnedId = Assert.IsType<int>(okResult.Value);
+        Assert.Equal(preferenceId, returnedId);
+
+        _mockPreferenceService.Verify(
+            service => service.UpdatePreferencesAsync(updatedPreference),
+            Times.Once);
     }
 
     [Fact]
