@@ -5,7 +5,7 @@ using Npgsql;
 
 namespace Test.Integration.Seeder;
 
-[Collection("IntegrationDatabase")]
+[Collection("Database")]
 public class CoreMockSeederIntegrationTests
 {
     private readonly DatabaseFixture fixture;

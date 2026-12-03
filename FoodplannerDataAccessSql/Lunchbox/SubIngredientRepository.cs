@@ -19,7 +19,7 @@ public class SubIngredientRepository(IDapperExecutor executor) : ISubIngredientR
             {
                 ParentId = entity.Parent_id,
                 ChildId = entity.Child_id,
-                OrderNumber = entity.order_no
+                OrderNumber = entity.Order_no
             });
     }
 
@@ -31,7 +31,7 @@ public class SubIngredientRepository(IDapperExecutor executor) : ISubIngredientR
         {
             NewParentId = New.Parent_id,
             NewChildId = New.Child_id,
-            NewOrderNumber = New.order_no,
+            NewOrderNumber = New.Order_no,
             OldParentId = Old.Parent_id,
             OldChildId = Old.Child_id
         });
