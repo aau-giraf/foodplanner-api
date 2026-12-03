@@ -205,7 +205,7 @@ public class PreferencesRepositoryTests
         
         };
 
-        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id= @ChildId";
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @ChildId";
 
         mockExecutor
             .Setup(e => e.QueryAsync<PreferenceDTO>(

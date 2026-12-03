@@ -381,7 +381,7 @@ public class PreferencesServiceTests
         mockPreferencesRepository.Setup(repo => repo.GetRetryCandidatesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateOnly>(), It.IsAny<int>())).ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert
-        await Assert.ThrowsAsync<Exception>(() => preferencesService.RecommendRetryAsync("kan ikke lide", preferenceId));
+        await Assert.ThrowsAsync<Exception>(() => preferencesService.RecommendRetryAsync(childId));
     } 
 
 }
