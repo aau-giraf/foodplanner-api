@@ -12,7 +12,7 @@ namespace Test.Unit.FoodImageTests;
 public class PreferencesControllerTests
 {
 
-    private readonly Mock<IPreferencesService> _mockPreferenceService = new();
+    private readonly Mock<IPreferencesService> _mockPreferenceService;
     private readonly PreferencesController _preferencesController;
 
     public PreferencesControllerTests()
@@ -113,7 +113,7 @@ public class PreferencesControllerTests
         var result = await _preferencesController.UpdatePreferencesAsync(updatedPreference);
         // Assert
         var  okResult = Assert.IsType<OkObjectResult>(result);
-        var returnedPreference = Assert.IsType<PreferenceDTO>(okResult.ContentTypes);
+        var returnedPreference = Assert.IsType<PreferenceDTO>(okResult.Value);
         Assert.Equal(preferenceId, returnedPreference.Id);
         Assert.Equal(2, returnedPreference.Child_id);
         Assert.Equal("kan lide", returnedPreference.Rating);
