@@ -11,7 +11,8 @@ namespace Test.Unit.FoodImageTests;
 
 public class PreferencesControllerTests
 {
-    private readonly Mock<IPreferencesService> _mockPreferenceService;
+
+    private readonly Mock<IPreferencesService> _mockPreferenceService = new();
     private readonly PreferencesController _preferencesController;
 
     public PreferencesControllerTests()

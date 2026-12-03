@@ -88,15 +88,15 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
         return Ok(preferences);
     }
 
-    // URL: api/Preference/GetPreferencesFromRating
+    // URL: api/Preference/GetPreferencesFromRating/{childId}
     // Retrieves a list of preference from rating 
     // Returns 200 OK with preference, 
-    [HttpGet]
+    [HttpGet("{childId}")]
     [Authorize(Roles = "Child, Parent")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetPreferencesFromRating([FromQuery] string rating)
+    public async Task<IActionResult> GetPreferencesFromRating([FromQuery] string rating, int childId)
     {
-        var preferences = await preferencesService.GetPreferencesFromRatingAsync(rating);
+        var preferences = await preferencesService.GetPreferencesFromRatingAsync(rating, childId);
         return Ok(preferences);
     }
 
