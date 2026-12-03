@@ -38,7 +38,7 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     // Returns 200 OK when successful, or 400 Bad Request if the input is invalid
     [HttpPut]
     [Authorize(Roles = "Parent, Teacher")]
-    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdatePreferencesAsync([FromBody] PreferenceDTO updatePreferences)
     {
@@ -48,8 +48,13 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
         }
 
         var id = await preferencesService.UpdatePreferencesAsync(updatePreferences);
+        if (id > 0)
+        {
+            return Ok(id);
 
-        return Ok(id);
+        }
+        return BadRequest();
+
     }
 
     // URL: api/Preferences/DeletePreferencesAsync/{id}
@@ -83,15 +88,15 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
         return Ok(preferences);
     }
 
-    // URL: api/Preference/GetPreferencesFromRating
+    // URL: api/Preference/GetPreferencesFromRating/{childId}
     // Retrieves a list of preference from rating 
     // Returns 200 OK with preference, 
-    [HttpGet]
+    [HttpGet("{childId}")]
     [Authorize(Roles = "Child, Parent")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetPreferencesFromRating([FromQuery] string rating)
+    public async Task<IActionResult> GetPreferencesFromRating([FromQuery] string rating, int childId)
     {
-        var preferences = await preferencesService.GetPreferencesFromRatingAsync(rating);
+        var preferences = await preferencesService.GetPreferencesFromRatingAsync(rating, childId);
         return Ok(preferences);
     }
 

@@ -54,10 +54,10 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
         return await executor.QueryAsync<PreferenceDTO>(sql, new { Id = id });
     }
 
-    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
+    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating, int childId)
     {
-        var sql = "SELECT * FROM preferences WHERE rating = @Rating";
-        return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating});
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @ChildId";
+        return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating, Child_id = childId});
     }
     
     // Retrieves previously disliked foods that are eligible to be tried again

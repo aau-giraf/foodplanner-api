@@ -205,7 +205,7 @@ public class PreferencesRepositoryTests
         
         };
 
-        var sql = "SELECT * FROM preferences WHERE rating = @Rating";
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @ChildId";
 
         mockExecutor
             .Setup(e => e.QueryAsync<PreferenceDTO>(
@@ -215,7 +215,7 @@ public class PreferencesRepositoryTests
             .ReturnsAsync(preferences);
 
         // Act 
-        var result = await repository.GetPreferencesFromRatingAsync("kan lide");
+        var result = await repository.GetPreferencesFromRatingAsync("kan lide", childId);
 
         // Assert 
         var resultList = result.ToList(); 
