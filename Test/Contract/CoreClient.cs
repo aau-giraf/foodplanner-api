@@ -13,6 +13,8 @@ public class CoreClient(HttpClient httpClient)
 
     private const string RemoveParentFromChildPath = "/legacy/foodplanner/api/Children/RemoveParentFromChild/";
 
+    private const string GetChildrenByParentTokenPath = "/legacy/foodplanner/api/Children/GetChildrenByParentToken";
+
     // add a new method here when writing a new Pact test for an endpoint
     // replace the request type with the desired one. 
     public async Task<IEnumerable<Classroom>> GetAllClassroomsAsync()
@@ -25,5 +27,15 @@ public class CoreClient(HttpClient httpClient)
     {
         using HttpResponseMessage response = await httpClient.DeleteAsync($"{RemoveParentFromChildPath}{childId}/parents/{userId}");
         return response.StatusCode;
+    }
+
+    public async Task<List<ChildrenDTO>> GetChildrenByParentTokenAsync(string token)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Get, GetChildrenByParentTokenPath);
+        request.Headers.Add("Authorization", token);
+
+        using HttpResponseMessage response = await httpClient.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<ChildrenDTO>>() ?? [];
     }
 }
