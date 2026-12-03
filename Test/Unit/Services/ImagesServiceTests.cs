@@ -152,21 +152,15 @@ public class FoodImageServiceTests
 	public async Task DeleteAiImage_CallsRepositoryDelete()
 	{
 		// Arrange
-		DeleteImageDTO deleteImageDTO = new DeleteImageDTO
-		{
-			ImageId = 42,
-			CoreJWT = "someJWT"
-		};
-
 		_mockCoreApi
-			.Setup(api => api.DeleteImage(It.IsAny<DeleteImageDTO>()))
+			.Setup(api => api.DeleteImage("someJWT", "42UUID"))
 			.ReturnsAsync("Deleted");
 		
 		// Act
-		await _foodImageService.DeleteAiImage(deleteImageDTO);
+		await _foodImageService.DeleteAiImage("someJWT", "42UUID");
 
 		// Assert
-		_mockCoreApi.Verify(api => api.DeleteImage(It.IsAny<DeleteImageDTO>()), Times.Once);
+		_mockCoreApi.Verify(api => api.DeleteImage("someJWT", "42UUID"), Times.Once);
 	}
 
 	[Fact]
