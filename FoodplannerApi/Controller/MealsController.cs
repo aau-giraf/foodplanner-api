@@ -22,7 +22,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Retrieve all meals for the user on the specified date.
@@ -31,7 +31,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -80,7 +80,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Create the meal and return the created meal with a 201 Created status.
@@ -94,7 +94,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -116,7 +116,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int user_id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Update the meal and return the updated meal with a 200 OK status.
@@ -130,7 +130,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -165,7 +165,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Retrieve all meal templates for the user and return them with a 200 OK status.
@@ -174,7 +174,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -192,7 +192,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int userId))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Update the template status of the meal and return a success message with a 200 OK status.
@@ -201,11 +201,11 @@ public class MealsController(IMealsService mealService, IAuthService authService
             {
                 return Ok(new { Message = "Template status updated successfully" });
             }
-            return BadRequest(new ErrorResponseDTO { Message = ["Could not update template status"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Could not update template status" });
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -223,13 +223,13 @@ public class MealsController(IMealsService mealService, IAuthService authService
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int userId))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Validate that meal IDs are provided.
             if (mealIds == null || !mealIds.Any())
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Meal IDs are required"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Meal IDs are required" });
             }
 
             // Retrieve unique ingredients from the specified meals for the user and return them with a 200 OK status.
@@ -238,7 +238,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 }

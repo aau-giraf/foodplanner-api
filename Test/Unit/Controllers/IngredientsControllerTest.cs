@@ -1,7 +1,6 @@
 using FoodplannerApi.Controller;
 using FoodplannerModels.Auth;
 using FoodplannerModels.Lunchbox;
-using FoodplannerModels.Tags;
 using FoodplannerServices.Lunchbox;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
