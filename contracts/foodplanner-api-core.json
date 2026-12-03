@@ -64,6 +64,107 @@
         "status": 200
       },
       "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for the children of the parent in the token",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "parent 3 has at least one child"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Authorization": [
+            "Bearer test-token"
+          ]
+        },
+        "method": "GET",
+        "path": "/legacy/foodplanner/api/Children/GetChildrenByParentToken"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "childId": 6,
+              "classId": 2,
+              "firstName": "Hans",
+              "lastName": "Hansen"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].childId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$[*].classId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$[*].firstName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].lastName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to remove a parent from a child",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "parent 2 is linked to child 5"
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "path": "/legacy/foodplanner/api/Children/RemoveParentFromChild/5/parents/2"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
     }
   ],
   "metadata": {
