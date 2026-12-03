@@ -51,7 +51,6 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
         if (id > 0)
         {
             return Ok(id);
-
         }
         return BadRequest();
 

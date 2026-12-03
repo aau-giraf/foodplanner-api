@@ -160,6 +160,32 @@ public class PreferencesControllerTests
 
     }
 
+    
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task Delete_ReturnsOkResult()
+    {
+        // Arrange
+        int preferenceId = 1;
+        var preference = new Preference
+        {
+            Id = preferenceId,
+            Child_id = 2,
+            Rating = "kan ikke lide",
+            Food_name ="Agurke salat",
+            Date = new DateOnly(2025,11,30),
+            Food_image_id = 1
+        };
+        
+        _mockPreferenceService.Setup(service => service.DeletePreferencesAsync(preference.Id)).ReturnsAsync(1);
+
+        // Act
+        var result = await _preferencesController.DeletePreferencesAsync(preference.Id);
+
+        // Assert
+        Assert.IsType<OkObjectResult>(result);
+    }
+
     [Fact]
     [Trait("Category", "Unit")]
     public async Task Delete_ReturnsNotFoundResult()
@@ -207,5 +233,9 @@ public class PreferencesControllerTests
 
         // Assert
         Assert.IsType<OkObjectResult>(result);
+        Assert.Equal(1, preference.Id);
+        Assert.Equal("kan ikke lide", preference.Rating);
+        Assert.Equal("Agurke salat", preference.Food_name);
+        Assert.Equal(1, preference.Food_image_id);
     }
 }
