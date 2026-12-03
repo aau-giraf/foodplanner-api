@@ -7,7 +7,7 @@ namespace FoodplannerApi.Controller;
 
 public class CategoryController(ICategoryService categoryService) : BaseController
 {
-    // URL : "api/Tag/CreateCategory" 
+    // URL : "api/Category/CreateCategory" 
     // Creates a new category from CreateCategoryDTO
     // When success returns 201, when failed returns 400
     [HttpPost]
@@ -28,5 +28,17 @@ public class CategoryController(ICategoryService categoryService) : BaseControll
             return Created(string.Empty, id);
         }
         return BadRequest();
+    }
+
+    // URL: "api/Category/GetAll"
+    // Retrieves all categories
+    // Returns 200 OK with a list of categories
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<Category>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll()
+    {
+        var categories = await categoryService.GetAllCategoriesAsync();
+
+        return Ok(categories);
     }
 }
