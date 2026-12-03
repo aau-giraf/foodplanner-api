@@ -11,7 +11,7 @@ public interface IPreferencesRepository
 
     Task<IEnumerable<PreferenceDTO>> GetPreferencesByChildIdAsync(int id);
 
-    Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating);
+    Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating, int childId);
     Task<IEnumerable<Preference>> GetRetryCandidatesAsync(
         int childId,
         string dislikedRating,

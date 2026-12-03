@@ -53,11 +53,11 @@ public class PreferencesService(IPreferencesRepository preferencesRepository) : 
     }
 
     // Retrieves a flist of preferences from a rating string 
-    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
+    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating, int childId)
     {
         try
         {
-            var preferences = await preferencesRepository.GetPreferencesFromRatingAsync(rating);
+            var preferences = await preferencesRepository.GetPreferencesFromRatingAsync(rating, childId);
             return preferences;
         }
         catch (Exception exception)
