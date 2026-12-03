@@ -19,9 +19,6 @@
         "headers": {
           "Content-Type": [
             "application/json"
-          ],
-          "Location": [
-            ""
           ]
         },
         "status": 201

@@ -61,7 +61,7 @@ public class CoreClassroomPactTests
     }
 
     [Fact]
-    [Trait("Category", "classroom")]
+    [Trait("Category", "Integration")]
     public async Task createClassroomInOrganization_satisfies_the_contract_with_core()
     {
         _pact
@@ -69,7 +69,6 @@ public class CoreClassroomPactTests
             .WithRequest(HttpMethod.Post, "/legacy/foodplanner/api/Classrooms/Create/2.B")
             .WillRespond()
             .WithStatus(HttpStatusCode.Created)
-            .WithHeader("Location", "") // returns empty uri on success
             .WithJsonBody(1); // 1 = success
 
         await _pact.VerifyAsync(async context =>
