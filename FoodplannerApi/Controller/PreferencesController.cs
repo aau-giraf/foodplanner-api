@@ -38,7 +38,7 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     // Returns 200 OK when successful, or 400 Bad Request if the input is invalid
     [HttpPut]
     [Authorize(Roles = "Parent, Teacher")]
-    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdatePreferencesAsync([FromBody] PreferenceDTO updatePreferences)
     {
@@ -48,8 +48,13 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
         }
 
         var id = await preferencesService.UpdatePreferencesAsync(updatePreferences);
+        if (id > 0)
+        {
+            return Ok(id);
 
-        return Ok(id);
+        }
+        return BadRequest();
+
     }
 
     // URL: api/Preferences/DeletePreferencesAsync/{id}
