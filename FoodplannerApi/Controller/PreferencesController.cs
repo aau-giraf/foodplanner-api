@@ -48,8 +48,13 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
         }
 
         var id = await preferencesService.UpdatePreferencesAsync(updatePreferences);
+        if (id > 0)
+        {
+            return Ok(id);
 
-        return Ok(id);
+        }
+        return BadRequest();
+
     }
 
     // URL: api/Preferences/DeletePreferencesAsync/{id}
