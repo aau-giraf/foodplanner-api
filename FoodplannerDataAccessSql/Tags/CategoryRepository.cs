@@ -11,7 +11,7 @@ public class CategoryRepository(IDapperExecutor executor) : ICategoryRepository
     // Get all categories from the database
     public async Task<IEnumerable<Category>> GetAllAsync()
     {
-        var sql = "SELECT * FROM categories";
+        var sql = "SELECT * FROM categories ORDER BY main DESC, name ASC";
 
         return await executor.QueryAsync<Category>(sql);
 
