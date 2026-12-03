@@ -71,8 +71,7 @@ public class PreferencesServiceTests
             Food_name = "rugbrød"
         };
 
-        mockPreferencesRepository.Setup(repo => repo.InsertAsync(preference)).ThrowsAsync(new Exception("Database error"));
-
+        mockPreferencesRepository.Setup(repo => repo.InsertAsync(It.IsAny<Preference>())).ThrowsAsync(new Exception("Database error"));
         // Act & Assert
         await Assert.ThrowsAsync<Exception>(() => preferencesService.CreatePreferencesAsync(preferenceDto));
     }
@@ -132,7 +131,7 @@ public class PreferencesServiceTests
             Food_image_id = foodImageId 
         };
 
-        mockPreferencesRepository.Setup(repo => repo.UpdateAsync(preference)).ThrowsAsync(new Exception("Database error"));
+        mockPreferencesRepository.Setup(repo => repo.UpdateAsync(It.IsAny<Preference>())).ThrowsAsync(new Exception("Database error"));
         
         // Act & Assert 
         await Assert.ThrowsAsync<Exception>(() => preferencesService.UpdatePreferencesAsync(preferenceDto));
