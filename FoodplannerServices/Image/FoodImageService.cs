@@ -2,10 +2,12 @@
 using FoodplannerModels.DTOs.ExternalApi.Ai;
 using FoodplannerModels.Image;
 using FoodplannerModels.Interfaces.ExternalApi;
+using FoodplannerModels.Interfaces.Miscellaneous;
+using System.Diagnostics;
 
 namespace FoodplannerServices.Image;
 
-public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi aiApi, ICoreApi coreApi) : IFoodImageService
+public class FoodImageService(IFoodImageRepository foodImageRepository, IDelayService delayService,IAiApi aiApi, ICoreApi coreApi) : IFoodImageService
 {
     // Creates a new food image.
     public async Task<int> CreateFoodImage(int userid, Stream imageStream, string imageName, string imageType, long imageFileSize)
@@ -92,7 +94,7 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 		var imageId = await aiApi.CreateImage(userId, prompt);
 
 		// Wait 4 sec before calling CORE
-		await Task.Delay(4000);
+		await delayService.Delay(4000);
 
 		// Poll CORE API for the image MAX 5 times with 1 sec delay between each call
 		GetImageDTO getImageBody = new GetImageDTO
@@ -103,14 +105,14 @@ public class FoodImageService(IFoodImageRepository foodImageRepository, IAiApi a
 		List<string>? coreRes = null;
 		for (int i = 0; i < 5; i++)
 		{
-			await Task.Delay(1000);
+			await delayService.Delay(1000);
 
 			// Get image from CORE API
 			coreRes = await coreApi.GetImages(getImageBody);
 			
 			if (coreRes == null || coreRes.Count != 1)
 			{
-				Console.WriteLine($"Image not ready yet. Attempt {i + 1}/5");
+				Debug.WriteLine($"Image not ready yet. Attempt {i + 1}/5");
 				continue;
 			}
 
