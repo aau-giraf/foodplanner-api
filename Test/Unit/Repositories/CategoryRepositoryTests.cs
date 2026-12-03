@@ -144,4 +144,177 @@ public class CategoryRepositoryTests
         // Verify that the correct SQL query was executed
         MockExecutor.Verify(e => e.QueryAsync<Category>(sql, null), Times.Once);
     }
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    [Trait("Category", "Unit")]
+    public async Task CategoryExistsAsync_ReturnsExpectedResult(
+        int Count, bool Expected)
+    {
+        // Arrange
+        string Name = "Mejeri";
+
+        const string sql = "SELECT COUNT(1) FROM categories WHERE name = @Name";
+
+        MockExecutor.Setup(e => e.QuerySingleAsync<int>(sql, It.IsAny<object?>())).ReturnsAsync(Count);
+
+        // Act
+        var Result = await Repository.CategoryExistsAsync(Name);
+
+        // Assert
+        Assert.Equal(Expected, Result);
+
+        MockExecutor.Verify(e => e.QuerySingleAsync<int>(sql, It.Is<object?>(p => HasParameter(p, "Name", Name))), Times.Once);
+    }
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetByIdAsync_Success()
+    {
+        // Arrange
+        var Category = new Category
+        {
+            Id = 1,
+            Name = "Mejeri",
+            Main = true
+        };
+
+        const string sql = "SELECT id, name, main FROM categories WHERE id = @Id";
+
+        MockExecutor.Setup(e => e.QuerySingleOrDefaultAsync<Category>(sql, It.IsAny<object?>())).ReturnsAsync(Category);
+
+        // Act
+        var Result = await Repository.GetByIdAsync(Category.Id);
+
+        // Assert
+        Assert.NotNull(Result);
+        Assert.Equal(Category.Id, Result.Id);
+        Assert.Equal(Category.Name, Result.Name);
+        Assert.Equal(Category.Main, Result.Main);
+
+        MockExecutor.Verify(e => e.QuerySingleOrDefaultAsync<Category>(sql, It.Is<object?>(p => HasParameter(p, "Id", Category.Id))), Times.Once);
+    }
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetByIdAsync_CategoryDoesNotExist()
+    {
+        // Arrange
+        int CategoryId = 1;
+
+        const string sql = "SELECT id, name, main FROM categories WHERE id = @Id";
+
+        MockExecutor.Setup(e => e.QuerySingleOrDefaultAsync<Category>(sql, It.IsAny<object?>())).ReturnsAsync((Category?)null);
+
+        // Act
+        var Result = await Repository.GetByIdAsync(CategoryId);
+
+        // Assert
+        Assert.Null(Result);
+
+        MockExecutor.Verify(e => e.QuerySingleOrDefaultAsync<Category>(sql, It.Is<object?>(p => HasParameter(p, "Id", CategoryId))), Times.Once);
+    }
+    [Theory]
+    [InlineData(1)]
+    [InlineData(0)]
+    [Trait("Category", "Unit")]
+    public async Task UpdateAsync_ReturnsAffectedRows(int AffectedRows)
+    {
+        // Arrange
+        var Category = new Category
+        {
+            Id = 1,
+            Name = "Updated Mejeri",
+            Main = false
+        };
+
+        const string sql = "UPDATE categories SET name = @Name, main = @Main WHERE id = @Id";
+
+        MockExecutor.Setup(e => e.ExecuteAsync(sql, It.IsAny<object?>())).ReturnsAsync(AffectedRows);
+
+        // Act
+        var Result = await Repository.UpdateAsync(Category);
+
+        // Assert
+        Assert.Equal(AffectedRows, Result);
+
+        MockExecutor.Verify(e => e.ExecuteAsync(sql, It.Is<object?>(p => HasParameter(p, "Id", Category.Id) && HasParameter(p, "Name", Category.Name) && HasParameter(p, "Main", Category.Main))), Times.Once);
+    }
+    [Theory]
+    [InlineData(1)]
+    [InlineData(0)]
+    [Trait("Category", "Unit")]
+    public async Task DeleteAsync_ReturnsAffectedRows(int AffectedRows)
+    {
+        // Arrange
+        int CategoryId = 1;
+
+        const string sql = "DELETE FROM categories WHERE id = @Id";
+
+        MockExecutor.Setup(e => e.ExecuteAsync(sql, It.IsAny<object?>())).ReturnsAsync(AffectedRows);
+
+        // Act
+        var Result = await Repository.DeleteAsync(CategoryId);
+
+        // Assert
+        Assert.Equal(AffectedRows, Result);
+
+        MockExecutor.Verify(e => e.ExecuteAsync(sql, It.Is<object?>(p => HasParameter(p, "Id", CategoryId))), Times.Once);
+    }
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task CategoryExistsAsync_RepositoryError()
+    {
+        // Arrange
+        const string sql = "SELECT COUNT(1) FROM categories WHERE name = @Name";
+
+        MockExecutor.Setup(e => e.QuerySingleAsync<int>(sql, It.IsAny<object?>())).ThrowsAsync(new Exception("Database error"));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(() => Repository.CategoryExistsAsync("Mejeri"));
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetByIdAsync_RepositoryError()
+    {
+        // Arrange
+        const string sql = "SELECT id, name, main FROM categories WHERE id = @Id";
+
+        MockExecutor.Setup(e => e.QuerySingleOrDefaultAsync<Category>(sql, It.IsAny<object?>())).ThrowsAsync(new Exception("Database error"));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(() => Repository.GetByIdAsync(1));
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task UpdateAsync_RepositoryError()
+    {
+        // Arrange
+        var Category = new Category
+        {
+            Id = 1,
+            Name = "Mejeri",
+            Main = true
+        };
+
+        const string sql = "UPDATE categories SET name = @Name, main = @Main WHERE id = @Id";
+
+        MockExecutor.Setup(e => e.ExecuteAsync(sql, It.IsAny<object?>())).ThrowsAsync(new Exception("Database error"));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(() => Repository.UpdateAsync(Category));
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task DeleteAsync_RepositoryError()
+    {
+        // Arrange
+        const string sql = "DELETE FROM categories WHERE id = @Id";
+
+        MockExecutor.Setup(e => e.ExecuteAsync(sql, It.IsAny<object?>())).ThrowsAsync(new Exception("Database error"));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(() => Repository.DeleteAsync(1));
+    }
 }
