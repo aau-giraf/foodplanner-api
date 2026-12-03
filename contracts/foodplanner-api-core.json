@@ -4,6 +4,31 @@
   },
   "interactions": [
     {
+      "description": "A request to create a classroom",
+      "pending": false,
+      "request": {
+        "method": "POST",
+        "path": "/legacy/foodplanner/api/Classrooms/Create/2.B"
+      },
+      "response": {
+        "body": {
+          "content": 1,
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Location": [
+            ""
+          ]
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
       "description": "a request for all classes",
       "pending": false,
       "providerStates": [

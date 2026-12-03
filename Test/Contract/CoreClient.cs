@@ -10,11 +10,18 @@ public class CoreClient(HttpClient httpClient)
     // add a new URI here when writing a new Pact test for an endpoint
     private const string GetAllClassroomsPath = "/legacy/foodplanner/api/Classrooms/GetAll";
 
+    private const string CreateClassroomPath = "/legacy/foodplanner/api/Classrooms/Create/";
+
     // add a new method here when writing a new Pact test for an endpoint
     // replace the request type with the desired one. 
     public async Task<IEnumerable<Classroom>> GetAllClassroomsAsync()
     {
         var classrooms = await httpClient.GetFromJsonAsync<List<Classroom>>(GetAllClassroomsPath);
         return classrooms ?? [];
+    }
+
+    public async Task CreateClassroomTestAsync(string classroomName)
+    {
+        await httpClient.PostAsync(CreateClassroomPath + classroomName, null);
     }
 }
