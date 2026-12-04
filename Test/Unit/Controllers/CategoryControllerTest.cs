@@ -3,7 +3,7 @@ using FoodplannerModels.Tags;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
-// Adds CategoryController to the ../Test/Unit namespace
+// Adds CategoryControllerTest to the ../Test/Unit namespace
 namespace Test.Unit.Controller;
 
 public class CategoryControllerTest
@@ -13,6 +13,7 @@ public class CategoryControllerTest
     // Controller instance
     private readonly CategoryController _categoryController;
 
+    // Constructor
     public CategoryControllerTest()
     {
         // Initialize mock service

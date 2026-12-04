@@ -4,20 +4,22 @@ using FoodplannerModels.Preferences;
 using FoodplannerModels.Account;
 using Microsoft.AspNetCore.Mvc;
 
-
-
-
-namespace Test.Unit.FoodImageTests;
+// Adds PreferenceControllerTest to the ../Test/Unit namespace
+namespace Test.Unit.Controller;
 
 public class PreferencesControllerTests
 {
-
+    // Mocks the service file
     private readonly Mock<IPreferencesService> _mockPreferenceService;
+    // Controller instance
     private readonly PreferencesController _preferencesController;
 
+    // Constructor
     public PreferencesControllerTests()
     {
+        // Initialize mock service
         _mockPreferenceService = new Mock<IPreferencesService>();
+        // Injects mock service into the controller
         _preferencesController = new PreferencesController(_mockPreferenceService.Object);
     }
 
