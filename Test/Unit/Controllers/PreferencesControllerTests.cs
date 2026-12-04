@@ -1,9 +1,9 @@
 using Moq;
 using FoodplannerApi.Controller;
-using FoodplannerModels.DTOs;
 using FoodplannerModels.Preferences;
 using FoodplannerModels.Account;
 using Microsoft.AspNetCore.Mvc;
+
 
 
 
@@ -81,6 +81,8 @@ public class PreferencesControllerTests
         Assert.IsType<BadRequestResult>(result);
     }
 
+    // Test for updating preferences
+    // Returns Http Response 200 Ok
     [Fact]
     [Trait("Category", "Unit")]
     public async Task UpdatePreference_ReturnsOkResult()
@@ -113,6 +115,8 @@ public class PreferencesControllerTests
             Times.Once);
     }
 
+    // Test for updating preferences
+    // Returns Http Response 400 Bad Request
     [Fact]
     [Trait("Category", "Unit")]
     public async Task UpdatePreference_ReturnsBadRequestResult()
@@ -150,7 +154,8 @@ public class PreferencesControllerTests
 
     }
 
-    
+    // Test for deleting preferences based of ID
+    // Returns Http Response 200 Ok
     [Fact]
     [Trait("Category", "Unit")]
     public async Task Delete_ReturnsOkResult()
@@ -176,6 +181,8 @@ public class PreferencesControllerTests
         Assert.IsType<OkObjectResult>(result);
     }
 
+    // Test for deleting preferences based of ID
+    // Returns Http Response 404 Not found for invalid ID input 
     [Fact]
     [Trait("Category", "Unit")]
     public async Task Delete_ReturnsNotFoundResult()
@@ -201,31 +208,195 @@ public class PreferencesControllerTests
         Assert.IsType<NotFoundResult>(result);
     }
 
+    // Test for retrieving preference based of child ID
+    // Returns Http Response 200 Ok result 
     [Fact]
     [Trait("Category", "Unit")]
     public async Task GetPreferencesByChildId_ReturnsOkResult()
     {
         // Arrange
-         var preference = new Preference
+        var child_id = 2;
+        var preference = new List<PreferenceDTO>
         {
+            new PreferenceDTO {
             Id = 1,
-            Child_id = 2,
+            Child_id = child_id,
             Rating = "kan ikke lide",
             Food_name ="Agurke salat",
             Date = new DateOnly(2025,11,30),
             Food_image_id = 1
+            }, 
+        
+            new PreferenceDTO {
+            Id = 2,
+            Child_id = child_id,
+            Rating = "kan ikke lide",
+            Food_name ="Rejer",
+            Date = new DateOnly(2025,11,30),
+            Food_image_id = 2
+            },
         };
         
-        _mockPreferenceService.Setup(service => service.DeletePreferencesAsync(preference.Id)).ReturnsAsync(1);
+        _mockPreferenceService.Setup(service => service.GetPreferencesByChildIdAsync(child_id)).ReturnsAsync(preference);
 
         // Act
-        var result = await _preferencesController.DeletePreferencesAsync(preference.Id);
+        var result = await _preferencesController.GetPreferencesByChildId(child_id);
 
         // Assert
         Assert.IsType<OkObjectResult>(result);
-        Assert.Equal(1, preference.Id);
-        Assert.Equal("kan ikke lide", preference.Rating);
-        Assert.Equal("Agurke salat", preference.Food_name);
-        Assert.Equal(1, preference.Food_image_id);
+       
+    }
+    
+    // Test for retrieving preference based of child ID
+    // Returns Http Response 404 Not Found result 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetPreferencesByChildId_ReturnsNotFoundResultResult()
+    {
+        // Arrange
+        int child_id = 2445;
+        _mockPreferenceService.Setup(service => service.GetPreferencesByChildIdAsync(child_id)).ReturnsAsync(new List<PreferenceDTO>());
+        // Act
+        var result = await _preferencesController.GetPreferencesByChildId(child_id);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+
+    // Test for retrieving preferences based of rating for a specific child ID
+    // Returns Http Response 200 OK result if able to retrieve a list of preferences with same rating for specific child ID
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetPreferenceFromRating_ReturnsOkResult()
+    {   
+        // Arrange
+        var child_id = 2;
+        var preference = new List<PreferenceDTO>
+        {
+            new PreferenceDTO {
+            Id = 1,
+            Child_id = child_id,
+            Rating = "Kan ikke lide",
+            Food_name ="Agurke salat",
+            Date = new DateOnly(2025,11,30),
+            Food_image_id = 1
+            }, 
+        
+            new PreferenceDTO {
+            Id = 2,
+            Child_id = child_id,
+            Rating = "Kan ikke lide",
+            Food_name ="Rejer",
+            Date = new DateOnly(2025,11,23),
+            Food_image_id = 2
+            },
+        };
+        
+        _mockPreferenceService.Setup(service => service.GetPreferencesFromRatingAsync("kan ikke lide", child_id)).ReturnsAsync(preference);
+
+        // Act
+        var result = await _preferencesController.GetPreferencesFromRating("kan ikke lide", child_id);
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var returnedPreference = Assert.IsType<List<PreferenceDTO>>(okResult.Value);
+
+        Assert.Equal(2, returnedPreference.Count);
+    }
+
+    // Test for retrieving preferences based of rating for a specific child ID
+    // Returns Http Response 400 Bad Request result
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetPreferenceFromRating_ReturnsBadRequestResult()
+    {   
+        // Arrange
+        var child_id = 2;
+        var preference = new List<PreferenceDTO>
+        {
+            new PreferenceDTO {
+            Id = 1,
+            Child_id = child_id,
+            Rating = "",
+            Food_name ="Agurke salat",
+            Date = new DateOnly(2025,11,30),
+            Food_image_id = 1
+            }, 
+        
+            new PreferenceDTO {
+            Id = 2,
+            Child_id = child_id,
+            Rating = "",
+            Food_name ="Rejer",
+            Date = new DateOnly(2025,11,23),
+            Food_image_id = 2
+            },
+        };
+        
+        _mockPreferenceService.Setup(service => service.GetPreferencesFromRatingAsync("", child_id)).ReturnsAsync(preference);
+
+        // Act
+        var result = await _preferencesController.GetPreferencesFromRating("", child_id);
+
+        // Assert
+        Assert.IsType<BadRequestResult>(result);
+        
+    }
+
+    // Test for recommended retries based of child ID
+    // Returns Http Response 200 Ok result
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task RecommendRetry_ReturnsOkResult()
+    {
+        // Arrange
+        var child_id = 2;
+        var preference = new List<Preference>
+        {
+            new Preference {
+            Id = 1,
+            Child_id = child_id,
+            Rating = "Kan ikke lide",
+            Food_name ="Agurke salat",
+            Date = new DateOnly(2025,11,30),
+            Food_image_id = 1
+            }, 
+        
+            new Preference {
+            Id = 2,
+            Child_id = child_id,
+            Rating = "Kan ikke lide",
+            Food_name ="Rejer",
+            Date = new DateOnly(2025,11,23),
+            Food_image_id = 2
+            },
+        };
+        
+        _mockPreferenceService.Setup(service => service.RecommendRetryAsync(child_id)).ReturnsAsync(preference);
+
+        // Act
+        var result = await _preferencesController.RecommendRetry(child_id);
+
+        // Assert
+        Assert.IsType<OkObjectResult>(result);   
+    }
+
+    // Test for recommended retries based of child ID
+    // Returns Http Response 400 Bad Request result
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task RecommendRetry_ReturnsBadRequestResult()
+    {
+        // Arrange
+        var child_id = 0;
+       
+        _mockPreferenceService.Setup(service => service.RecommendRetryAsync(child_id)).ReturnsAsync(new List<Preference>());
+
+        // Act
+        var result = await _preferencesController.RecommendRetry(child_id);
+
+        // Assert
+        Assert.IsType<BadRequestResult>(result);   
     }
 }

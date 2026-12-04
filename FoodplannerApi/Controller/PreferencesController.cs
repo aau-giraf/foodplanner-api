@@ -76,26 +76,36 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
 
     // URL: api/Preference/GetPreferencesByChildId/{id}
     // Retrieves a list of preference by a child ID.
-    // Returns 200 OK with preference
+    // Returns 200 OK with preference, or 404 Not Found if ID does not exists
     [HttpGet("{id}")]
     [Authorize(Roles = "Child, Parent")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+
     public async Task<IActionResult> GetPreferencesByChildId(int id)
     {
         var preferences = await preferencesService.GetPreferencesByChildIdAsync(id);
-
+        if (!preferences.Any())
+        {
+            return NotFound();
+        }
         return Ok(preferences);
     }
 
     // URL: api/Preference/GetPreferencesFromRating/{childId}
     // Retrieves a list of preference from rating 
-    // Returns 200 OK with preference, 
+    // Returns 200 OK with preference, or 400 Bad Request if ID or rating does not exists
     [HttpGet("{childId}")]
     [Authorize(Roles = "Child, Parent")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetPreferencesFromRating([FromQuery] string rating, int childId)
     {
         var preferences = await preferencesService.GetPreferencesFromRatingAsync(rating, childId);
+        if (string.IsNullOrEmpty(rating) || childId < 0)
+        {
+            return BadRequest();
+        }
         return Ok(preferences);
     }
 
