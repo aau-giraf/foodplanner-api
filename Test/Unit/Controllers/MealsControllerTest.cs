@@ -1,3 +1,4 @@
+using System.Data.Common;
 using FoodplannerApi.Controller;
 using FoodplannerModels.Auth;
 using FoodplannerModels.Lunchbox;
@@ -81,6 +82,57 @@ public class MealsControllerTests
 		Assert.Equal(DateOnly.Parse("2022/11/19"), returnedMeals[1].Date);
 		Assert.Equal(userId, returnedMeals[1].User_id);
         mockMealsService.Verify(service => service.GetAllMealsByUserAndDateAsync(userId, startDate, endDate), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllByUser_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        string userId = "id";
+        DateOnly startDate = new DateOnly (2026,12,04);
+        DateOnly endDate = new DateOnly (2027,12,04);
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await mealsController.GetAllByUser(userId, startDate, endDate);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockMealsService.Verify(
+            service => service.GetAllMealsByUserAndDateAsync(It.IsAny<int>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllByUser_BadRequest()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        int userId = 1;
+        DateOnly startDate = new DateOnly (2026,12,04);
+        DateOnly endDate = new DateOnly (2027,12,04);
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.GetAllMealsByUserAndDateAsync(userId, startDate, endDate)).ThrowsAsync(new InvalidOperationException("Invalid"));
+ 
+        // Act 
+        var result = await mealsController.GetAllByUser(userId.ToString(), startDate, endDate);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockMealsService.Verify(
+            service => service.GetAllMealsByUserAndDateAsync(It.IsAny<int>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()),
+            Times.Once
+        );
     }
 
     [Fact]
@@ -180,6 +232,70 @@ public class MealsControllerTests
 
     [Fact]
     [Trait("Category", "Unit")]
+    public async Task Create_ReturnsBadRequest_WhenModelStateIsInvalid()
+    {
+        // Arrange
+        DateOnly date = new DateOnly(2026,12,04);
+        var mealCreateDto = new MealCreateDTO
+        {
+            Name = "", 
+            Date = date,
+            Template = false,
+            Image_id = null
+        };
+        var rnd = new Random();
+        var userId = rnd.Next();
+        const string token = "Bearer TestToken";
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+
+        // Make ModelState invalid
+        mealsController.ModelState.AddModelError(
+            "Name",
+            "Name is required"
+        );
+
+        // Act 
+        var result = await mealsController.Create(token, mealCreateDto);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+        mockMealsService.Verify(service => service.CreateMealAsync(mealCreateDto, userId), Times.Never);
+    } 
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task Create_ReturnsBadRequest_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        DateOnly date = new DateOnly(2026,12,04);
+        var mealCreateDto = new MealCreateDTO
+        {
+            Name = "", 
+            Date = date,
+            Template = false,
+            Image_id = null
+        };
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await mealsController.Create(token, mealCreateDto);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockMealsService.Verify(
+            service => service.CreateMealAsync(It.IsAny<MealCreateDTO>(), It.IsAny<int>()),
+            Times.Never
+        );
+    }
+
+
+    [Fact]
+    [Trait("Category", "Unit")]
     public async Task Create_ReturnsBadRequest_WhenMealIsNotCreated()
     {
         // Arrange
@@ -198,6 +314,40 @@ public class MealsControllerTests
         mockMealsService.Verify(service => service.GetMealByIdAsync(It.IsAny<int>()), Times.Never);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task Create_ReturnsBadRequest_WhenInvalidOperationException()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        int userId = 1;
+
+        DateOnly date = new DateOnly(2026,12,04);
+        var mealCreateDto = new MealCreateDTO
+        {
+            Name = "", 
+            Date = date,
+            Template = false,
+            Image_id = null
+        };
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.CreateMealAsync(mealCreateDto, userId)).ThrowsAsync(new InvalidOperationException("Invalid"));
+ 
+        // Act
+        var result = await mealsController.Create(token, mealCreateDto);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockMealsService.Verify(
+            service => service.CreateMealAsync(It.IsAny<MealCreateDTO>(), It.IsAny<int>()),
+            Times.Once
+        );
+    }
+
+    
     [Fact]
     [Trait("Category", "Unit")]
     public async Task Update_ReturnsOkObjectResult_WhenMealIsUpdated()
@@ -227,6 +377,76 @@ public class MealsControllerTests
 
     [Fact]
     [Trait("Category", "Unit")]
+    public async Task Update_ReturnsBadRequest_WhenModelStateIsInvalid()
+    {
+        // Arrange
+        var rnd = new Random();
+        var userId = rnd.Next();
+        DateOnly date = new DateOnly(2026,12,04);
+        var meal = new Meal
+        {
+            Id = 1,
+            Name = "", 
+            Date = date,
+            Template = false,
+            Image_id = null,
+            User_id = userId
+        };
+        
+        const string token = "Bearer TestToken";
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+
+        // Make ModelState invalid
+        mealsController.ModelState.AddModelError(
+            "Name",
+            "Name is required"
+        );
+
+        // Act 
+        var result = await mealsController.Update(token, meal);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+        mockMealsService.Verify(service => service.UpdateMealAsync(It.IsAny<Meal>()), Times.Never);
+    } 
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task Update_ReturnsBadRequest_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random();
+        var userId = rnd.Next();
+        DateOnly date = new DateOnly(2026,12,04);
+        var meal = new Meal
+        {
+            Id = 1,
+            Name = "", 
+            Date = date,
+            Template = false,
+            Image_id = null,
+            User_id = userId
+        };
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await mealsController.Update(token, meal);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockMealsService.Verify(
+            service => service.UpdateMealAsync(It.IsAny<Meal>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
     public async Task Update_ReturnsBadRequest_WhenMealIsNotUpdated()
     {
         // Arrange
@@ -243,6 +463,41 @@ public class MealsControllerTests
         Assert.IsType<BadRequestResult>(result);
         mockMealsService.Verify(service => service.UpdateMealAsync(meal), Times.Once);
         mockMealsService.Verify(service => service.GetMealByIdAsync(It.IsAny<int>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task Update_BadRequest_WhenInvalidOperation()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random();
+        var userId = rnd.Next();
+        DateOnly date = new DateOnly(2026,12,04);
+        var meal = new Meal
+        {
+            Id = 1,
+            Name = "", 
+            Date = date,
+            Template = false,
+            Image_id = null,
+            User_id = userId
+        };
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.UpdateMealAsync(meal)).ThrowsAsync(new InvalidOperationException("Invalid"));
+ 
+        // Act 
+        var result = await mealsController.Update(userId.ToString(), meal);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was called once
+        mockMealsService.Verify(
+            service => service.UpdateMealAsync(It.IsAny<Meal>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -283,5 +538,226 @@ public class MealsControllerTests
         Assert.IsType<NotFoundResult>(result);
         mockMealsService.Verify(service => service.GetMealByIdAsync(mealId), Times.Once);
         mockMealsService.Verify(service => service.DeleteMealAsync(mealId), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllTemplates_ReturnsOkObjectResult()
+    {
+        // Arrange
+        const string token = "Bearer TestToken";
+        var rnd = new Random(); 
+        int userId = rnd.Next();
+        int mealId1 = rnd.Next();
+        int mealId2 = rnd.Next();
+        DateOnly date = new DateOnly(2026,12,04);
+        var mealsList = new List<MealWithIngredientsDTO>
+        {
+            new()
+            {
+                Id = mealId1, Name = "kiks", Date = date, Template = true, Image_id = null, User_id = 1, Ingredients = new List<Ingredient>()
+            },
+            new()
+            {
+                Id = mealId2, Name = "burger", Date = date, Template = true, Image_id = null, User_id = 1, Ingredients = new List<Ingredient>()
+            }
+        }; 
+
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.GetAllTemplatesByUserAsync(userId)).ReturnsAsync(mealsList);
+
+        // Act
+        var result = await mealsController.GetAllTemplates(token);
+
+        // Assert 
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var returnedMeals = Assert.IsType<List<MealWithIngredientsDTO>>(okResult.Value);
+
+        Assert.Equal(2, returnedMeals.Count());
+        
+        // Meal 1 
+        Assert.Equal(mealId1, returnedMeals[0].Id);
+        Assert.Equal("kiks", returnedMeals[0].Name);
+        Assert.Equal(date, returnedMeals[0].Date);
+        Assert.True(returnedMeals[0].Template);
+
+        // Meal 2 
+        Assert.Equal(mealId2, returnedMeals[1].Id);
+        Assert.Equal("burger", returnedMeals[1].Name);
+        Assert.Equal(date, returnedMeals[1].Date);
+        Assert.True(returnedMeals[1].Template);
+        
+        mockMealsService.Verify(service => service.GetAllTemplatesByUserAsync(It.IsAny<int>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllTemplates_ReturnsBadRequest_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random();
+        var userId = rnd.Next();
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await mealsController.GetAllTemplates(token);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockMealsService.Verify(
+            service => service.UpdateMealAsync(It.IsAny<Meal>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllTemplates_BadRequest_WhenInvalidOperation()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random(); 
+        int userId = rnd.Next();
+        int mealId1 = rnd.Next();
+        int mealId2 = rnd.Next();
+        DateOnly date = new DateOnly(2026,12,04);
+        var mealsList = new List<MealWithIngredientsDTO>
+        {
+            new()
+            {
+                Id = mealId1, Name = "kiks", Date = date, Template = true, Image_id = null, User_id = 1, Ingredients = new List<Ingredient>()
+            },
+            new()
+            {
+                Id = mealId2, Name = "burger", Date = date, Template = true, Image_id = null, User_id = 1, Ingredients = new List<Ingredient>()
+            }
+        }; 
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.GetAllTemplatesByUserAsync(userId)).ThrowsAsync(new InvalidOperationException("Invalid"));
+ 
+        // Act 
+        var result = await mealsController.GetAllTemplates(userId.ToString());
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was called once
+        mockMealsService.Verify(
+            service => service.UpdateMealAsync(It.IsAny<Meal>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task UpdateTemplates_ReturnsOkObjectResult()
+    {
+        // Arrange
+        const string token = "Bearer TestToken";
+        var rnd = new Random(); 
+        int userId = rnd.Next();
+        int mealId = rnd.Next();
+        DateOnly date = new DateOnly(2026,12,04);
+        var meal = new Meal {
+            Id = mealId, Name = "burger", Date = date, Template = true, Image_id = null, User_id = 1
+        };
+        var updatedTemplate = new MealWithIngredientsDTO {
+            Id = mealId, Name = "burger", Date = date, Template = false, Image_id = null, User_id = 1, Ingredients = new List<Ingredient>()
+        };
+
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.UpdateTemplateStatusAsync(mealId, false, userId)).ReturnsAsync(1);
+
+        // Act
+        var result = await mealsController.UpdateTemplateStatus(token, mealId, false);
+
+        // Assert 
+        var okResult = Assert.IsType<OkObjectResult>(result);
+
+        Assert.NotNull(okResult.Value);
+
+        var message = okResult.Value.GetType()
+            .GetProperty("Message")?
+            .GetValue(okResult.Value);
+
+        Assert.Equal("Template status updated successfully", message);
+        
+        mockMealsService.Verify(service => service.UpdateTemplateStatusAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task UpdateTemplateStatus_ReturnsBadRequest_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random();
+        var userId = rnd.Next();
+        var mealId = rnd.Next();
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await mealsController.UpdateTemplateStatus(token, mealId, false);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockMealsService.Verify(
+            service => service.UpdateTemplateStatusAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task UpdateTemplateStatus_ReturnsBadRequest_WhenTemplateIsNotUpdated()
+    {
+        // Arrange
+        const string token = "Bearer TestToken";
+        var rnd = new Random();
+        int userId = rnd.Next();
+        int mealId = rnd.Next();
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("1");
+        mockMealsService.Setup(service => service.UpdateTemplateStatusAsync(mealId, false, userId)).ReturnsAsync(0);
+
+        // Act
+        var result = await mealsController.UpdateTemplateStatus(token, mealId, false);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+        mockMealsService.Verify(service => service.UpdateTemplateStatusAsync(It.IsAny<int>(),It.IsAny<bool>(),It.IsAny<int>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task UpdateTemplateStatus_BadRequest_WhenInvalidOperation()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random(); 
+        int userId = rnd.Next();
+        int mealId = rnd.Next();
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.UpdateTemplateStatusAsync(mealId, false, userId)).ThrowsAsync(new InvalidOperationException("Invalid"));
+ 
+        // Act 
+        var result = await mealsController.UpdateTemplateStatus(token, mealId, false);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was called once
+        mockMealsService.Verify(
+            service => service.UpdateTemplateStatusAsync(It.IsAny<int>(),It.IsAny<bool>(),It.IsAny<int>()),
+            Times.Once
+        );
     }
 }
