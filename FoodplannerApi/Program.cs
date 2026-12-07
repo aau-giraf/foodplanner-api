@@ -305,7 +305,7 @@ builder.Services.AddScoped<ITagService, TagService>();
 builder.Services.AddHttpClient<IAiApi, AiApi>();
 builder.Services.AddHttpClient<ICoreApi, CoreApi>();
 builder.Services.AddTransient<IDelayService, DelayService>();
-builder.Services.AddScoped<IPreferencesService, PreferencsService>();
+builder.Services.AddScoped<IPreferencesService, PreferencesService>();
 builder.Services.AddScoped<ITtsService, TtsService>();
 
 
