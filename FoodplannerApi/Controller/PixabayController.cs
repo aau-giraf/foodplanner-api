@@ -40,7 +40,7 @@ public class PixabayController(IPixabayService pixabayService, IAuthService auth
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int userId))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Call the service to save the image URL
@@ -49,7 +49,7 @@ public class PixabayController(IPixabayService pixabayService, IAuthService auth
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO {Message = [e.Message]});
+            return BadRequest(new ErrorResponseDTO {Message = e.Message});
         }
     }
     

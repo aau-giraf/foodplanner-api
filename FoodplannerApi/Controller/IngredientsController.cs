@@ -24,7 +24,7 @@ public class IngredientsController(IIngredientsService ingredientService, IAuthS
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Calls the service to fetch all ingredients
@@ -33,7 +33,7 @@ public class IngredientsController(IIngredientsService ingredientService, IAuthS
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO { Message = [e.Message] });
+            return BadRequest(new ErrorResponseDTO { Message = e.Message });
         }
     }
 
@@ -68,7 +68,7 @@ public class IngredientsController(IIngredientsService ingredientService, IAuthS
         var idString = authService.RetrieveIdFromJwtToken(token);
         if (!int.TryParse(idString, out int id))
         {
-            return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
         }
 
         // Calls the service to create a new ingredient associated with the user ID

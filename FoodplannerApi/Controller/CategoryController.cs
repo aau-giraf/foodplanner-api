@@ -29,4 +29,16 @@ public class CategoryController(ICategoryService categoryService) : BaseControll
         }
         return BadRequest();
     }
+
+    // URL: "api/Category/GetAll"
+    // Retrieves all categories
+    // Returns 200 OK with a list of categories
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<Category>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll()
+    {
+        var categories = await categoryService.GetAllCategoriesAsync();
+
+        return Ok(categories);
+    }
 }
