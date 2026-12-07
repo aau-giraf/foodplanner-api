@@ -22,7 +22,7 @@ public class PixabayController(IPixabayService pixabayService, IAuthService auth
     public async Task<IActionResult> Get([FromBody] GetPixabayImageDTO imageSearch)
     {
         var image = await pixabayService.GetPixabayImage(imageSearch); 
-        if (image == null)
+        if (!image.Response.Any())
         {
             return NotFound();
         }
