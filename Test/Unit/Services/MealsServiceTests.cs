@@ -31,9 +31,33 @@ public class MealsServiceTests
         DateOnly endDate = DateOnly.Parse("2022/11/25");
         mockMealsRepository.Setup(repo => repo.GetAllByUserAndDateAsync(userId, startDate, endDate)).ThrowsAsync(new Exception("Database error"));
 
-        // Act & Assert
-        await Assert.ThrowsAsync<Exception>(() => mealsService.GetAllMealsByUserAndDateAsync(userId, startDate, endDate));
+        // Act
+        var result = await Assert.ThrowsAsync<Exception>(() => mealsService.GetAllMealsByUserAndDateAsync(userId, startDate, endDate));
+        
+        // Assert
+        Assert.Equal($"Error retrieving meals for user ID {userId} on date {startDate}: Database error", result.Message);   
+        Assert.NotNull(result.InnerException);
+        Assert.Equal("Database error", result.InnerException.Message);     
     }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllMealsByUserAndDateAsync_DateCompareError()
+    {
+        // Arrange
+        int userId = 1;
+        DateOnly startDate = DateOnly.Parse("2022/11/18");
+        DateOnly endDate = DateOnly.Parse("2022/11/15");
+        mockMealsRepository.Setup(repo => repo.GetAllByUserAndDateAsync(userId, startDate, endDate));
+
+        // Act
+        var result = await Assert.ThrowsAsync<Exception>(() => mealsService.GetAllMealsByUserAndDateAsync(userId, startDate, endDate));
+        
+        // Assert
+        Assert.Equal($"The end date is before the start date", result.Message);
+        
+    }
+
 
     [Fact]
     [Trait("Category", "Unit")]

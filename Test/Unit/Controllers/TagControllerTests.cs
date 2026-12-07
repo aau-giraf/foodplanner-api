@@ -108,6 +108,47 @@ public class TagControllerTests
 
     [Fact]
     [Trait("Category", "Unit")]
+    public async Task CreateTag_ReturnsBadRequest_WhenModelStateIsInvalid()
+    {
+        // Arrange
+        // Create a new ingredient, category and tag
+        var ingredient = new Ingredient
+        {
+            Id = 6,
+            Name = "Revet Ost",
+            User_id = 4   
+        };
+
+        var category = new Category
+        {
+            Id = 3,
+            Name = "Mejeri",
+            Main = true
+        };
+        
+        var createTag = new Tag
+        {
+            Ingredient_id = ingredient.Id,
+            Category_id = category.Id
+        };
+
+
+        // Makes ModelState invalid 
+        _tagController.ModelState.AddModelError(
+            "Name",
+            "Name is required"
+        );
+
+        // Act
+        var result = await _tagController.CreateTag(createTag);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+        _mockTagService.Verify(service => service.CreateTagAsync(createTag.Ingredient_id, createTag.Category_id), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
     public async Task GetImagesFromTags_ReturnsOkObjectResult()
     {
         // Arrange
@@ -141,5 +182,55 @@ public class TagControllerTests
         Assert.Equal(4, returnedImages[1].Size);
         _mockTagService.Verify(service => service.GetImagesFromTagsAsync(tags), Times.Once);
     }    
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetImagesFromTags_ReturnsStockImages_WhenStringIsEmpty()
+    {
+        // Arrange
+        byte[] imageData = {1,2,3,4,5,6,7,8};
+        var images = new List<FoodImage>
+        {
+            new() { Id = 1, ImageName = "Tomato", ImageData = imageData, ImageFileType = "jpg", Size = 3},
+            new() { Id = 2, ImageName = "Cheese", ImageData = imageData, ImageFileType = "png", Size = 4},
+        };
+        string tags = "";
+
+        _mockFoodImageService.Setup(service => service.GetAllStockImagesAsync()).ReturnsAsync(images); 
+
+        // Act
+        var result = await _tagController.GetImagesFromTags(tags);
+
+        // Assert 
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var returnedImages = Assert.IsAssignableFrom<IEnumerable<FoodImage>>(okResult.Value).ToList();
+        Assert.Equal(2, returnedImages.Count);
+
+    }
+
+        [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetImagesFromTags_ReturnsStockImages_WhenStringIsNull()
+    {
+        // Arrange
+        byte[] imageData = {1,2,3,4,5,6,7,8};
+        var images = new List<FoodImage>
+        {
+            new() { Id = 1, ImageName = "Tomato", ImageData = imageData, ImageFileType = "jpg", Size = 3},
+            new() { Id = 2, ImageName = "Cheese", ImageData = imageData, ImageFileType = "png", Size = 4},
+        };
+        string tags = null;
+
+        _mockFoodImageService.Setup(service => service.GetAllStockImagesAsync()).ReturnsAsync(images); 
+
+        // Act
+        var result = await _tagController.GetImagesFromTags(tags);
+
+        // Assert 
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var returnedImages = Assert.IsAssignableFrom<IEnumerable<FoodImage>>(okResult.Value).ToList();
+        Assert.Equal(2, returnedImages.Count);
+
+    }
 
 }
