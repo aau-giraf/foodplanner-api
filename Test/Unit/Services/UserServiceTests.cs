@@ -2,8 +2,8 @@ using FoodplannerModels.Account;
 using FoodplannerServices.Account;
 using Moq;
 using FoodplannerModels.Auth;
-using Microsoft.AspNetCore.Identity;
-using Test.Builder;
+using FoodplannerModels.Interfaces.ExternalApi;
+using System.IO.Pipes;
 
 namespace Test.Unit.Service;
 
@@ -13,6 +13,7 @@ public class UserServiceTests
     private readonly Mock<IChildrenRepository> _mockChildrenRepository;
     private readonly Mock<IAuthService> _mockAuthService;
     private readonly Mock<IPasswordHandler> _mockPasswordHandler;
+    private readonly Mock<ICoreApi> _mockCoreApi;
     private readonly UserService _userService;
 
     public UserServiceTests()
@@ -21,12 +22,14 @@ public class UserServiceTests
         _mockChildrenRepository = new Mock<IChildrenRepository>();
         _mockAuthService = new Mock<IAuthService>();
         _mockPasswordHandler = new Mock<IPasswordHandler>();
+        _mockCoreApi = new Mock<ICoreApi>();
 
         _userService = new UserService(
             _mockUserRepository.Object,
             _mockAuthService.Object,
             _mockChildrenRepository.Object,
-            _mockPasswordHandler.Object
+            _mockPasswordHandler.Object,
+            _mockCoreApi.Object
         );
     }
 
@@ -277,6 +280,7 @@ public class UserServiceTests
     {
         // Arrange
         var expectedJWT = "jwtToken";
+        var coreJWT = "coreToken";
         var password = "password";
         var inputUser = new User { Id = 1, FirstName = "niels", LastName = "nielsen", Email = "nielsen@example.com", Password = "encrypted password", Role = UserRole.Teacher, RoleApproved = true };
         var expectedCreds = new UserCredsDTO { JWT = expectedJWT, Role = inputUser.Role.ToString(), RoleApproved = inputUser.RoleApproved };
@@ -288,8 +292,11 @@ public class UserServiceTests
             .Setup(handler => handler.VerifyPassword(password, inputUser.Password))
             .Returns(true);
         _mockAuthService
-            .Setup(auth => auth.GenerateJWTToken(inputUser))
+            .Setup(auth => auth.GenerateJWTToken(inputUser, coreJWT))
             .Returns(expectedJWT);
+        _mockCoreApi
+            .Setup(ser => ser.LoginCore(It.IsAny<LoginDTO>()))
+            .ReturnsAsync(coreJWT);
 
         // Act
         var result = await _userService.GetJWTByEmailAndPasswordAsync(inputUser.Email, password);
@@ -309,6 +316,7 @@ public class UserServiceTests
     {
         // Arrange
         var expectedJWT = "jwtToken";
+        var coreJWT = "coreToken";
         var password = "password";
         var inputUser = new User { Id = 1, FirstName = "niels", LastName = "nielsen", Email = "nielsen@example.com", Password = "encrypted password", Role = inputUserRole, RoleApproved = true };
         var expectedCreds = new UserCredsDTO { JWT = expectedJWT, Role = inputUserRole.ToString(), RoleApproved = inputUser.RoleApproved };
@@ -320,8 +328,11 @@ public class UserServiceTests
             .Setup(handler => handler.VerifyPassword(password, inputUser.Password))
             .Returns(true);
         _mockAuthService
-            .Setup(auth => auth.GenerateJWTToken(inputUser))
+            .Setup(auth => auth.GenerateJWTToken(inputUser, coreJWT))
             .Returns(expectedJWT);
+        _mockCoreApi
+            .Setup(ser => ser.LoginCore(It.IsAny<LoginDTO>()))
+            .ReturnsAsync(coreJWT);
 
         // Act
         var result = await _userService.GetJWTByEmailAndPasswordAsync(inputUser.Email, password);
@@ -339,6 +350,7 @@ public class UserServiceTests
     {
         // Arrange
         var expectedJWT = "jwtToken";
+        var coreJWT = "coreToken";
         var inputUser = new User { Id = 1, FirstName = "niels", LastName = "nielsen", Email = "nielsen@example.com", Password = "password", Role = UserRole.Teacher, RoleApproved = true };
         var expectedCreds = new UserCredsDTO { JWT = expectedJWT, Role = inputUser.Role.ToString(), RoleApproved = inputUser.RoleApproved };
 
@@ -346,7 +358,7 @@ public class UserServiceTests
             .Setup(repo => repo.GetUserByEmailAsync(""))
             .ReturnsAsync(inputUser);
         _mockAuthService
-            .Setup(auth => auth.GenerateJWTToken(inputUser))
+            .Setup(auth => auth.GenerateJWTToken(inputUser, coreJWT))
             .Returns(expectedJWT);
 
         // Act & Assert
@@ -403,6 +415,7 @@ public class UserServiceTests
         var pin = "1234";
         var encryptedPin = "encrypted";
         var token = "jwtToken";
+        var coreJWT = "coreToken";
         var inputUser = new User { Id = 1, FirstName = "niels", LastName = "nielsen", Email = "nielsen@example.com", Password = "password", Role = UserRole.Teacher, RoleApproved = true };
         var expectedCreds = new UserCredsDTO { JWT = token, Role = inputUser.Role.ToString(), RoleApproved = inputUser.RoleApproved };
 
@@ -416,8 +429,11 @@ public class UserServiceTests
             .Setup(repo => repo.GetByIdAsync(inputUser.Id))
             .ReturnsAsync(inputUser);
         _mockAuthService
-            .Setup(auth => auth.GenerateJWTToken(inputUser))
+            .Setup(auth => auth.GenerateJWTToken(inputUser, coreJWT))
             .Returns(token);
+        _mockCoreApi
+            .Setup(ser => ser.LoginCore(It.IsAny<LoginDTO>()))
+            .ReturnsAsync(coreJWT);
 
         // Act
         var result = await _userService.GetUserByIdAndPinCodeAsync(inputUser.Id, pin);
