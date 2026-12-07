@@ -5,21 +5,20 @@ using FoodplannerModels.Preferences;
 
 namespace FoodplannerServices.Account;
 
-public class PreferencsService(IPreferencesRepository preferencesRepository) : IPreferencesService
+public class PreferencesService(IPreferencesRepository preferencesRepository) : IPreferencesService
 {
     // Method for creating a preference
     // Returns a preference with an ID
-    public async Task<int> CreatePreferencesAsync(PreferenceDTO createPreferences)
+    public async Task<int> CreatePreferencesAsync(CreatePreferenceDTO createPreferences)
     {
         var preferences = new Preference
         {
-           Child_id = createPreferences.Child_id,
-           Rating = createPreferences.Rating,
-           Food_name = createPreferences.Food_name,
-           Date = createPreferences.Date, 
-           Food_image_id = createPreferences.Food_image_id
+            Child_id = createPreferences.Child_id,
+            Rating = createPreferences.Rating,
+            Food_name = createPreferences.Food_name,
+            Date = createPreferences.Date,
+            Food_image_id = createPreferences.Food_image_id
         };
-
         return await preferencesRepository.InsertAsync(preferences);
     
     }
@@ -54,11 +53,11 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
     }
 
     // Retrieves a flist of preferences from a rating string 
-    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
+    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating, int childId)
     {
         try
         {
-            var preferences = await preferencesRepository.GetPreferencesFromRatingAsync(rating);
+            var preferences = await preferencesRepository.GetPreferencesFromRatingAsync(rating, childId);
             return preferences;
         }
         catch (Exception exception)
@@ -74,9 +73,8 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
     // Retrieves previously disliked foods that can be recommended again
     public async Task<IEnumerable<Preference>> RecommendRetryAsync(int childId)
     {
-        var cutoffDate = DateTime.SpecifyKind(
-            DateTime.UtcNow.AddDays(-RetryAfterDays),
-            DateTimeKind.Unspecified
+        var cutoffDate = DateOnly.FromDateTime(
+            DateTime.UtcNow.AddDays(-RetryAfterDays)
         );
 
         return await preferencesRepository.GetRetryCandidatesAsync(
@@ -85,5 +83,5 @@ public class PreferencsService(IPreferencesRepository preferencesRepository) : I
             cutoffDate,
             RecommendationLimit
         );
-    }   
+    }
 }
