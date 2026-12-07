@@ -13,7 +13,7 @@ public class AddTTSTable : Migration
             .WithColumn("id").AsInt32().PrimaryKey().Identity()
             .WithColumn("input_text").AsString(500).NotNullable()
             .WithColumn("audio_data").AsBinary().NotNullable()
-            .WithColumn("lang").AsString(3).NotNullable()
+            .WithColumn("lang").AsString(2).NotNullable()
             .WithColumn("created_at").AsDate().NotNullable().WithDefaultValue(RawSql.Insert("CURRENT_DATE"))
             .WithColumn("used_at").AsDate().NotNullable().WithDefaultValue(RawSql.Insert("CURRENT_DATE"));
 
