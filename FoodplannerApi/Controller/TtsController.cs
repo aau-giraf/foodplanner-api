@@ -1,6 +1,5 @@
 using FoodplannerModels.DTOs.ExternalApi.Ai;
 using FoodplannerModels.Interfaces.Services;
-using FoodplannerServices.Secret;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
@@ -8,7 +7,7 @@ using System.Text;
 
 namespace FoodplannerApi.Controller;
 
-public class TtsController(ITtsService ttsService, ISecretLoader secretsLoader) : BaseController
+public class TtsController(ITtsService ttsService) : BaseController
 {
     // URL: api/Tts/GetOrGenerateAudioAsync
     // Retrieves existing audio or requests new audio from GIRAF AI
@@ -48,31 +47,11 @@ public class TtsController(ITtsService ttsService, ISecretLoader secretsLoader) 
     // Receives generated audio from GIRAF AI and saves it to the database
     // URL: api/Tts/ReceiveAudio
     [HttpPost]
+    [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> ReceiveAudio([FromBody] TtsCallbackDTO request)
     {
-        // Verify that the callback comes from an authorized service
-        string? expectedKey = secretsLoader.GetSecret("AI_TTS_CALLBACK_KEY");
-
-        if (string.IsNullOrWhiteSpace(expectedKey))
-        {
-            return StatusCode(
-                StatusCodes.Status503ServiceUnavailable,
-                "TTS callback authentication is not configured.");
-        }
-
-        string providedKey = Request.Headers["X-Tts-Callback-Key"].ToString();
-
-        if (string.IsNullOrEmpty(providedKey) ||
-            !CryptographicOperations.FixedTimeEquals(
-                Encoding.UTF8.GetBytes(providedKey),
-                Encoding.UTF8.GetBytes(expectedKey)))
-        {
-            return Unauthorized();
-        }
-
         try
         {
             // Decode and save the generated audio
