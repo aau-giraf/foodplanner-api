@@ -20,7 +20,8 @@ public class AddTTSTable : Migration
         //create unique constraint between tts input_text and language
         Create.UniqueConstraint("unique_tts_input_text_lang").OnTable("tts").Columns("input_text", "lang");
 
-
+        // Create index for future cleanup of unused TTS entries
+        Create.Index("idx_tts_used_at").OnTable("tts").OnColumn("used_at").Ascending();
 
         //Checks if input_text is all lowercase and trimmed, if not the database will reject the input
         Execute.Sql("""
