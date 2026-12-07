@@ -83,12 +83,11 @@ public class IngredientsControllerTests
         mockIngredientsService.Setup(service => service.GetAllIngredientsByUserAsync(userId)).ThrowsAsync(new InvalidOperationException("Invalid"));
  
         // Act 
-        var result = await ingredientsController.GetAllByUser(userId.ToString());
+        var result = await ingredientsController.GetAllByUser(token);
 
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was called once
         mockIngredientsService.Verify(
             service => service.GetAllIngredientsByUserAsync(It.IsAny<int>()),
             Times.Once
