@@ -4,5 +4,5 @@ namespace FoodplannerModels.Interfaces.Services;
 
 public interface ITtsService
 {
-    Task<byte[]> GetOrGenerateAudioAsync(TtsRequestDTO request);
+    Task<byte[]?> GetOrGenerateAudioAsync(TtsRequestDTO request);
 }

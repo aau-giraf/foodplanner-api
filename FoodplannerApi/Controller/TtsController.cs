@@ -8,12 +8,13 @@ namespace FoodplannerApi.Controller;
 public class TtsController(ITtsService ttsService) : BaseController
 {
     // URL: api/Tts/GetOrGenerateAudioAsync
-    // Retrieves existing audio or generates new audio using GIRAF AI
-    // Returns 200 OK with audio when successful, or 400 Bad Request for invalid input
+    // Retrieves existing audio or requests new audio from GIRAF AI
+    // Returns 200 OK with audio if cached, or 202 Accepted if generation was requested
     [HttpPost]
     [Authorize]
-    [Produces("application/octet-stream")]
+    [Produces("audio/wav")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetOrGenerateAudioAsync([FromBody] TtsRequestDTO request)
     {
@@ -24,9 +25,16 @@ public class TtsController(ITtsService ttsService) : BaseController
 
         try
         {
-            var audioData = await ttsService.GetOrGenerateAudioAsync(request);
+            byte[]? audioData = await ttsService.GetOrGenerateAudioAsync(request);
 
-            return File(audioData, "application/octet-stream");
+            // Audio does not exist yet, GIRAF AI has accepted the request
+            if (audioData == null)
+            {
+                return Accepted();
+            }
+
+            // Audio already exists in the database
+            return File(audioData, "audio/wav");
         }
         catch (ArgumentException ex)
         {
