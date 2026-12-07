@@ -18,6 +18,7 @@ public class TagControllerTests
     // Controller instance
     private readonly TagController _tagController;
 
+    // Constructor
     public TagControllerTests()
     {
         // Initialize mock service
@@ -55,7 +56,7 @@ public class TagControllerTests
         };
 
         // Setup the Mock Tag service to return 1 for the inputs ingredient_id and category_id
-        _mockTagService.Setup(repo => repo.CreateTagAsync(createTag.Ingredient_id, createTag.Category_id)).ReturnsAsync(1);
+        _mockTagService.Setup(service => service.CreateTagAsync(createTag.Ingredient_id, createTag.Category_id)).ReturnsAsync(1);
 
         // Act
         // Calls the CreateTag on the controller layer 
@@ -95,7 +96,7 @@ public class TagControllerTests
         };
 
         // Setup the Mock Tag service to return 0 for the inputs ingredient_id and category_id
-        _mockTagService.Setup(repo => repo.CreateTagAsync(createTag.Ingredient_id, createTag.Category_id)).ReturnsAsync(0);
+        _mockTagService.Setup(service => service.CreateTagAsync(createTag.Ingredient_id, createTag.Category_id)).ReturnsAsync(0);
 
         // Act
         // Calls the CreateTag on the controller layer 

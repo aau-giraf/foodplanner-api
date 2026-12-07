@@ -12,9 +12,10 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     // Creates a new preference from PreferenceDTO
     // When success returns 201, when failed returns 400
     [HttpPost]
+    [Authorize(Roles = "Parent, Teacher")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreatePreferencesAsync([FromBody] PreferenceDTO createPreference)
+    public async Task<IActionResult> CreatePreferencesAsync([FromBody] CreatePreferenceDTO createPreference)
     {
         if (!ModelState.IsValid)
         {
@@ -37,7 +38,7 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
     // Returns 200 OK when successful, or 400 Bad Request if the input is invalid
     [HttpPut]
     [Authorize(Roles = "Parent, Teacher")]
-    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdatePreferencesAsync([FromBody] PreferenceDTO updatePreferences)
     {
@@ -47,54 +48,70 @@ public class PreferencesController(IPreferencesService preferencesService) : Bas
         }
 
         var id = await preferencesService.UpdatePreferencesAsync(updatePreferences);
+        if (id > 0)
+        {
+            return Ok(id);
+        }
+        return BadRequest();
 
-        return Ok(id);
     }
 
     // URL: api/Preferences/DeletePreferencesAsync/{id}
-    // Deletes a preferences with given ID.
-    // Returns 200 OK when successful, or 400 Bad Request if the input is invalid
+    // Deletes a preference with the given ID
+    // Returns 200 OK when successful, or 404 Not Found if the preference does not exist
     [HttpDelete("{id}")]
     [Authorize(Roles = "Parent, Teacher")]
-    [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> DeletePreferencesAsync([FromBody] int preferenceId)
+    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePreferencesAsync(int id)
     {
-        var result = await preferencesService.DeletePreferencesAsync(preferenceId);
+        var result = await preferencesService.DeletePreferencesAsync(id);
+
         if (result > 0)
         {
             return Ok(result);
         }
-        return NotFound(); 
+        return NotFound();
     }
 
     // URL: api/Preference/GetPreferencesByChildId/{id}
     // Retrieves a list of preference by a child ID.
-    // Returns 200 OK with preference
+    // Returns 200 OK with preference, or 404 Not Found if ID does not exists
     [HttpGet("{id}")]
     [Authorize(Roles = "Child, Parent")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+
     public async Task<IActionResult> GetPreferencesByChildId(int id)
     {
         var preferences = await preferencesService.GetPreferencesByChildIdAsync(id);
-
+        if (!preferences.Any())
+        {
+            return NotFound();
+        }
         return Ok(preferences);
     }
 
-    // URL: api/Preference/GetPreferencesFromRating
+    // URL: api/Preference/GetPreferencesFromRating/{childId}
     // Retrieves a list of preference from rating 
-    // Returns 200 OK with preference, 
-    [HttpGet]
+    // Returns 200 OK with preference, or 400 Bad Request if ID or rating does not exists
+    [HttpGet("{childId}")]
     [Authorize(Roles = "Child, Parent")]
     [ProducesResponseType(typeof(PreferenceDTO), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetPreferencesFromRating([FromQuery] string rating)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetPreferencesFromRating([FromQuery] string rating, int childId)
     {
-        var preferences = await preferencesService.GetPreferencesFromRatingAsync(rating);
+        var preferences = await preferencesService.GetPreferencesFromRatingAsync(rating, childId);
+        if (string.IsNullOrEmpty(rating) || childId < 0)
+        {
+            return BadRequest();
+        }
         return Ok(preferences);
     }
 
     // URL: api/Preferences/RecommendRetry/{childId}
-    // Retrieves previously disliked foods that can be recommended again
+    // Retrieves previously disliked foods that are eligible to be recommended again
+    // Returns 200 OK with a list of preferences, or 400 Bad Request if the child ID is invalid
     [HttpGet("{childId}")]
     [Authorize]
     [ProducesResponseType(typeof(IEnumerable<Preference>), StatusCodes.Status200OK)]
