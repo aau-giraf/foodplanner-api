@@ -102,7 +102,7 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was never called
+        // Verify that the service was never called
         mockMealsService.Verify(
             service => service.GetAllMealsByUserAndDateAsync(It.IsAny<int>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()),
             Times.Never
@@ -123,15 +123,15 @@ public class MealsControllerTests
         mockMealsService.Setup(service => service.GetAllMealsByUserAndDateAsync(userId, startDate, endDate)).ThrowsAsync(new InvalidOperationException("Invalid"));
  
         // Act 
-        var result = await mealsController.GetAllByUser(userId.ToString(), startDate, endDate);
+        var result = await mealsController.GetAllByUser(token, startDate, endDate);
 
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was never called
+        // Verify that the service was never called
         mockMealsService.Verify(
             service => service.GetAllMealsByUserAndDateAsync(It.IsAny<int>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()),
-            Times.Never
+            Times.Once
         );
     }
 
@@ -286,7 +286,7 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was never called
+        // Verify that the service was never called
         mockMealsService.Verify(
             service => service.CreateMealAsync(It.IsAny<MealCreateDTO>(), It.IsAny<int>()),
             Times.Never
@@ -340,7 +340,7 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was never called
+        // Verify that the service was never called
         mockMealsService.Verify(
             service => service.CreateMealAsync(It.IsAny<MealCreateDTO>(), It.IsAny<int>()),
             Times.Once
@@ -438,7 +438,7 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was never called
+        // Verify that the service was never called
         mockMealsService.Verify(
             service => service.UpdateMealAsync(It.IsAny<Meal>()),
             Times.Never
@@ -488,15 +488,15 @@ public class MealsControllerTests
         mockMealsService.Setup(service => service.UpdateMealAsync(meal)).ThrowsAsync(new InvalidOperationException("Invalid"));
  
         // Act 
-        var result = await mealsController.Update(userId.ToString(), meal);
+        var result = await mealsController.Update(token, meal);
 
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was called once
+        // Verify that the service was called once
         mockMealsService.Verify(
             service => service.UpdateMealAsync(It.IsAny<Meal>()),
-            Times.Never
+            Times.Once
         );
     }
 
@@ -607,7 +607,7 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was never called
+        // Verify that the service was never called
         mockMealsService.Verify(
             service => service.UpdateMealAsync(It.IsAny<Meal>()),
             Times.Never
@@ -641,15 +641,15 @@ public class MealsControllerTests
         mockMealsService.Setup(service => service.GetAllTemplatesByUserAsync(userId)).ThrowsAsync(new InvalidOperationException("Invalid"));
  
         // Act 
-        var result = await mealsController.GetAllTemplates(userId.ToString());
+        var result = await mealsController.GetAllTemplates(token);
 
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was called once
+        // Verify that the service was called once
         mockMealsService.Verify(
-            service => service.UpdateMealAsync(It.IsAny<Meal>()),
-            Times.Never
+            service => service.GetAllTemplatesByUserAsync(It.IsAny<int>()),
+            Times.Once
         );
     }
 
@@ -708,7 +708,7 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was never called
+        // Verify that the service was never called
         mockMealsService.Verify(
             service => service.UpdateTemplateStatusAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int>()),
             Times.Never
@@ -754,10 +754,146 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was called once
+        // Verify that the service was called once
         mockMealsService.Verify(
             service => service.UpdateTemplateStatusAsync(It.IsAny<int>(),It.IsAny<bool>(),It.IsAny<int>()),
             Times.Once
         );
     }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetUniqueIngredient_ReturnsOkObjectResult()
+    {
+        // Arrange
+        const string token = "Bearer TestToken";
+        var rnd = new Random(); 
+        int userId = rnd.Next();
+        int mealId1 = rnd.Next();
+        int mealId2 = rnd.Next();
+        List<int> mealList = new List<int>{mealId1, mealId2};
+        var ingredients = new List<Ingredient>
+        {
+            new() { Id = 1, Name = "Agurk", User_id = userId },
+			new() { Id = 2, Name = "Pasta", User_id = userId }
+        };
+
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.GetUniqueIngredientsFromMealsAsync(mealList,userId)).ReturnsAsync(ingredients);
+
+        // Act
+        var result = await mealsController.GetUniqueIngredientsFromMeals(token, mealList);
+
+        // Assert 
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var returnedIngredients = Assert.IsType<List<Ingredient>>(okResult.Value);
+
+        Assert.Equal(2, returnedIngredients.Count());
+        
+        // Meal 1 
+        Assert.Equal(1, returnedIngredients[0].Id);
+        Assert.Equal("Agurk", returnedIngredients[0].Name);
+        Assert.Equal(userId, returnedIngredients[0].User_id);
+
+        // Meal 2 
+        Assert.Equal(2, returnedIngredients[1].Id);
+        Assert.Equal("Pasta", returnedIngredients[1].Name);
+        Assert.Equal(userId, returnedIngredients[1].User_id);
+        
+        mockMealsService.Verify(service => service.GetUniqueIngredientsFromMealsAsync(It.IsAny<List<int>>(), It.IsAny<int>()), Times.Once);
+    }
+
+     [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetUniqueIngredientsFromMeals_ReturnsBadRequest_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random();
+        int userId = rnd.Next();
+        int mealId1 = rnd.Next();
+        int mealId2 = rnd.Next();
+        List<int> mealList = new List<int>{mealId1, mealId2};
+        var ingredients = new List<Ingredient>
+        {
+            new() { Id = 1, Name = "Agurk", User_id = userId },
+			new() { Id = 2, Name = "Pasta", User_id = userId }
+        };
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await mealsController.GetUniqueIngredientsFromMeals(token, mealList);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the service was never called
+        mockMealsService.Verify(
+            service => service.GetUniqueIngredientsFromMealsAsync(It.IsAny<List<int>>(), It.IsAny<int>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetUniqueIngredientsFromMeals_BadRequest_WhenNoMealsProvided()
+    {
+        // Arrange
+        const string token = "Bearer TestToken";
+
+        var rnd = new Random(); 
+        int userId = rnd.Next(); 
+        List<int> mealList = new List<int>();
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+
+        // Act
+        var result = await mealsController.GetUniqueIngredientsFromMeals(token, mealList);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the service was never called
+        mockMealsService.Verify(
+            service => service.GetUniqueIngredientsFromMealsAsync(It.IsAny<List<int>>(), It.IsAny<int>()),
+            Times.Never
+        );
+    }
+    
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetUniqueIngredientsFromMeals_BadRequest_WhenInvalidOperation()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        var rnd = new Random(); 
+        int userId = rnd.Next();
+        int mealId1 = rnd.Next();
+        int mealId2 = rnd.Next();
+        List<int> mealList = new List<int>{mealId1, mealId2};
+        var ingredients = new List<Ingredient>
+        {
+            new() { Id = 1, Name = "Agurk", User_id = userId },
+			new() { Id = 2, Name = "Pasta", User_id = userId }
+        };
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockMealsService.Setup(service => service.GetUniqueIngredientsFromMealsAsync(mealList, userId)).ThrowsAsync(new InvalidOperationException("Invalid"));
+ 
+        // Act 
+        var result = await mealsController.GetUniqueIngredientsFromMeals(token, mealList);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the service was called once
+        mockMealsService.Verify(
+            service => service.GetUniqueIngredientsFromMealsAsync(It.IsAny<List<int>>(), It.IsAny<int>()),
+            Times.Once
+        );
+    }
+
+
+
 }
