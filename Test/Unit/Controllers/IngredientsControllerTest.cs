@@ -88,10 +88,9 @@ public class IngredientsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the ingredient service was called once
         mockIngredientsService.Verify(
             service => service.GetAllIngredientsByUserAsync(It.IsAny<int>()),
-            Times.Once
+            Times.Never
         );
     }
 

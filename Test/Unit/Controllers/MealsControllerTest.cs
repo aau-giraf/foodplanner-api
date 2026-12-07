@@ -131,7 +131,7 @@ public class MealsControllerTests
         // Verify that the ingredient service was never called
         mockMealsService.Verify(
             service => service.GetAllMealsByUserAndDateAsync(It.IsAny<int>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()),
-            Times.Once
+            Times.Never
         );
     }
 
