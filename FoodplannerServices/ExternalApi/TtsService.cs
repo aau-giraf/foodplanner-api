@@ -57,4 +57,65 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
         // Audio will be saved when GIRAF AI sends the callback
         return null;
     }
+
+    // Processes generated audio received from GIRAF AI
+    public async Task SaveGeneratedAudioAsync(TtsCallbackDTO request)
+    {
+        // Validate the callback
+        if (request == null)
+        {
+            throw new ArgumentNullException(nameof(request));
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Text) ||
+            string.IsNullOrWhiteSpace(request.TtsId) ||
+            string.IsNullOrWhiteSpace(request.Audio))
+        {
+            throw new ArgumentException("The TTS callback contains missing data.");
+        }
+
+        // Extract the language from the TTS identifier
+        string[] idParts = request.TtsId.Split('_', 2);
+
+        if (idParts.Length != 2 ||
+            idParts[0] is not ("da" or "en") ||
+            !Guid.TryParseExact(idParts[1], "N", out _))
+        {
+            throw new ArgumentException("Invalid TTS identifier.");
+        }
+
+        string lang = idParts[0].ToUpperInvariant();
+
+        // Normalize the input text
+        string inputText = Regex.Replace(
+            request.Text.Trim().ToLowerInvariant(),
+            @"\s+",
+            " "
+        );
+
+        if (inputText.Length == 0 || inputText.Length > 500)
+        {
+            throw new ArgumentException("Input text must contain between 1 and 500 characters.");
+        }
+
+        // Decode the Base64 audio
+        byte[] audioData;
+
+        try
+        {
+            audioData = Convert.FromBase64String(request.Audio);
+        }
+        catch (FormatException ex)
+        {
+            throw new ArgumentException("Invalid Base64 audio data.", ex);
+        }
+
+        if (audioData.Length == 0)
+        {
+            throw new ArgumentException("Audio data cannot be empty.");
+        }
+
+        // Save the generated audio to PostgreSQL
+        await ttsRepository.SaveAudioAsync(lang, inputText, audioData);
+    }
 }
