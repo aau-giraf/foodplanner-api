@@ -31,22 +31,6 @@ public class AddTagsToPictogramsTests
         return expressions;
     }
 
-        // Call the existing private SQL helper using mocked ADO.NET interfaces.
-    // This does not connect to PostgreSQL or change production code.
-    private static void InvokeUpdateSequence(
-        IDbConnection connection,
-        IDbTransaction transaction,
-        string table,
-        string idColumn)
-    {
-        var method = typeof(MigrateUserData).GetMethod(
-            "UpdateSequence",
-            BindingFlags.NonPublic | BindingFlags.Static);
-
-        Assert.NotNull(method);
-        method.Invoke(null, new object[] { connection, transaction, table, idColumn });
-    }
-
     [Fact]
     [Trait("Category", "Unit")]
     public void Up_CreatesCategoriesTable()
