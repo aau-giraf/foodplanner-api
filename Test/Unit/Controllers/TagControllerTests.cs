@@ -208,7 +208,7 @@ public class TagControllerTests
 
     }
 
-        [Fact]
+    [Fact]
     [Trait("Category", "Unit")]
     public async Task GetImagesFromTags_ReturnsStockImages_WhenStringIsNull()
     {
@@ -219,7 +219,7 @@ public class TagControllerTests
             new() { Id = 1, ImageName = "Tomato", ImageData = imageData, ImageFileType = "jpg", Size = 3},
             new() { Id = 2, ImageName = "Cheese", ImageData = imageData, ImageFileType = "png", Size = 4},
         };
-        string tags = null;
+        string? tags = null;
 
         _mockFoodImageService.Setup(service => service.GetAllStockImagesAsync()).ReturnsAsync(images); 
 
