@@ -30,14 +30,6 @@ public class MealsService(IMealsRepository mealsRepository, IPackedRepository pa
             }
             return mealsWithIngredients;
 		}
-		catch (FormatException e)
-		{
-			throw new Exception($"Invalid date format or nonexistent date: {e.Message}");
-		}
-		catch (ArgumentNullException)
-		{
-			throw new Exception("Input date was null.");
-		}
 		catch (Exception exception)
         {
             throw new Exception($"Error retrieving meals for user ID {userId} on date {startDate}: {exception.Message}", exception);
