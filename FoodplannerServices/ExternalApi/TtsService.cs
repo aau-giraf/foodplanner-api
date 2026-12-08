@@ -14,7 +14,40 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
     public async Task<byte[]?> GetOrGenerateAudioAsync(TtsRequestDTO request)
     {
         // Validate and normalize the input
-        var (lang, inputText) = ValidateAndNormalize(request);
+        if (request == null)
+        {
+            throw new ArgumentNullException(nameof(request));
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Lang))
+        {
+            throw new ArgumentException("Language cannot be empty.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.InputText))
+        {
+            throw new ArgumentException("Input text cannot be empty.");
+        }
+
+        // Normalize the language
+        string lang = request.Lang.Trim().ToUpperInvariant();
+
+        if (lang is not ("DA" or "EN"))
+        {
+            throw new ArgumentException("Unsupported language. Use DA or EN.");
+        }
+
+        // Normalize the input text
+        string inputText = Regex.Replace(
+            request.InputText.Trim().ToLowerInvariant(),
+            @"\s+",
+            " "
+        );
+
+        if (inputText.Length > 500)
+        {
+            throw new ArgumentException("Input text cannot exceed 500 characters.");
+        }
 
         // Check whether the audio already exists in the database
         byte[]? existingAudio = await ttsRepository.GetAudioAsync(lang, inputText);
@@ -139,56 +172,5 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
         {
             pending.TrySetResult(audioData);
         }
-    }
-
-    // Retrieves cached audio without requesting new generation
-    public async Task<byte[]?> GetCachedAudioAsync(TtsRequestDTO request)
-    {
-        // Validate and normalize the input
-        var (lang, inputText) = ValidateAndNormalize(request);
-
-        // Only check the database, do not request generation
-        return await ttsRepository.GetAudioAsync(lang, inputText);
-    }
-
-    // Validates and normalizes TTS requests
-    private static (string Lang, string InputText) ValidateAndNormalize(TtsRequestDTO request)
-    {
-        if (request == null)
-        {
-            throw new ArgumentNullException(nameof(request));
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Lang))
-        {
-            throw new ArgumentException("Language cannot be empty.");
-        }
-
-        if (string.IsNullOrWhiteSpace(request.InputText))
-        {
-            throw new ArgumentException("Input text cannot be empty.");
-        }
-
-        // Normalize the language
-        string lang = request.Lang.Trim().ToUpperInvariant();
-
-        if (lang is not ("DA" or "EN"))
-        {
-            throw new ArgumentException("Unsupported language. Use DA or EN.");
-        }
-
-        // Normalize the input text
-        string inputText = Regex.Replace(
-            request.InputText.Trim().ToLowerInvariant(),
-            @"\s+",
-            " "
-        );
-
-        if (inputText.Length > 500)
-        {
-            throw new ArgumentException("Input text cannot exceed 500 characters.");
-        }
-
-        return (lang, inputText);
     }
 }

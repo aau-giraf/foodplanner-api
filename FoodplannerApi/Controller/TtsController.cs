@@ -2,8 +2,6 @@ using FoodplannerModels.DTOs.ExternalApi.Ai;
 using FoodplannerModels.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace FoodplannerApi.Controller;
 
@@ -36,41 +34,6 @@ public class TtsController(ITtsService ttsService) : BaseController
             }
 
             // Audio already exists in the database
-            return File(audioData, "audio/wav");
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    // URL: api/Tts/GetCachedAudioAsync
-    // Retrieves existing audio without requesting generation
-    // Returns 200 OK with audio if cached, or 404 Not Found if unavailable
-    [HttpPost]
-    [Authorize]
-    [Produces("audio/wav")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetCachedAudioAsync([FromBody] TtsRequestDTO request)
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
-
-        try
-        {
-            byte[]? audioData = await ttsService.GetCachedAudioAsync(request);
-
-            // Audio has not been generated yet
-            if (audioData == null)
-            {
-                return NotFound();
-            }
-
-            // Audio exists in the database
             return File(audioData, "audio/wav");
         }
         catch (ArgumentException ex)
