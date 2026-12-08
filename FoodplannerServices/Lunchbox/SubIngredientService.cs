@@ -3,7 +3,7 @@ using FoodplannerDataAccessSql.Lunchbox;
 
 namespace FoodplannerServices.Lunchbox;
 
-public class SubIngredientService(ISubIngredientRepository subIngredientRepository)
+public class SubIngredientService(ISubIngredientRepository subIngredientRepository) : ISubIngredientService
 {   
     // Get all sub-ingredients based on a parent ingredient Id
     public async Task<IEnumerable<SubIngredient>> GetAllSubIngredientsByParentIdAsync(int id)

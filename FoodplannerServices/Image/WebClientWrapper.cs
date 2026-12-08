@@ -6,7 +6,7 @@ public class WebClientWrapper : IWebClientWrapper
 {
     public byte[] DownloadData(string address)
     {
-        using var client = new WebClient();
-        return client.DownloadData(address);
+        using var client = new HttpClient();
+        return client.GetByteArrayAsync(address).Result;
     }
 }

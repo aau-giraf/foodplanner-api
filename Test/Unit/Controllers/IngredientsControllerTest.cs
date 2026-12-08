@@ -5,6 +5,7 @@ using FoodplannerServices.Lunchbox;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using FoodplannerModels.DTOs.Food;
+using FoodplannerModels.Account;
 
 namespace Test.Unit.Controller;
 
@@ -46,6 +47,53 @@ public class IngredientsControllerTests
         Assert.Equal("Bread", returnedIngredients[1].Name);
         mockIngredientsService.Verify(service => service.GetAllIngredientsByUserAsync(userId), Times.Once);
     }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllByUser_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        string userId = "id";
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await ingredientsController.GetAllByUser(userId);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockIngredientsService.Verify(
+            service => service.GetAllIngredientsByUserAsync(It.IsAny<int>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task GetAllByUser_BadRequest_WhenInvalidOperation()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        int userId = 1;
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());
+        mockIngredientsService.Setup(service => service.GetAllIngredientsByUserAsync(userId)).ThrowsAsync(new InvalidOperationException("Invalid"));
+ 
+        // Act 
+        var result = await ingredientsController.GetAllByUser(token);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        mockIngredientsService.Verify(
+            service => service.GetAllIngredientsByUserAsync(It.IsAny<int>()),
+            Times.Once
+        );
+    }
+
 
     [Fact]
     [Trait("Category", "Unit")]
@@ -118,6 +166,32 @@ public class IngredientsControllerTests
         Assert.Equal(userId, returnedIngredient.User_id);
         mockIngredientsService.Verify(service => service.CreateIngredientAsync(Ingredient, categoryDto), Times.Once);
         mockIngredientsService.Verify(service => service.GetIngredientByIdAsync(ingredientId), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task Create_ReturnsBadRequest_WhenUserDoesNotExist()
+    {
+        // Arrange 
+        const string token = "Bearer TestToken";
+        int userId = 1;
+        var ingredient = new Ingredient { Id = 0, Name = "Cheese", User_id = userId, Image_id = null };
+        int[] categoryList = {1};
+        var ingredientDto = new CreateIngredientRequestDTO {Ingredient = ingredient, CategoryIds = categoryList};
+        
+        mockAuthService.Setup(auth => auth.RetrieveIdFromJwtToken(token)).Returns("invalid id");
+        
+        // Act 
+        var result = await ingredientsController.Create(userId.ToString(), ingredientDto);
+
+        // Assert 
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        // Verify that the ingredient service was never called
+        mockIngredientsService.Verify(
+            service => service.CreateIngredientAsync(It.IsAny<Ingredient>(), It.IsAny<int[]>()),
+            Times.Never
+        );
     }
 
     [Fact]

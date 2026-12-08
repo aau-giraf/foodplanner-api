@@ -230,7 +230,7 @@ public class MealsController(IMealsService mealService, IAuthService authService
             if (mealIds == null || !mealIds.Any())
             {
                 return BadRequest(new ErrorResponseDTO { Message = "Meal IDs are required" });
-            }
+            } 
 
             // Retrieve unique ingredients from the specified meals for the user and return them with a 200 OK status.
             var ingredients = await mealService.GetUniqueIngredientsFromMealsAsync(mealIds, userId);

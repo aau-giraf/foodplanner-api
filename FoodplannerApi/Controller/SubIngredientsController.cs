@@ -7,8 +7,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FoodplannerApi.Controller;
 
-public class SubIngredientsController(SubIngredientService subIngredientService, IAuthService authService) : BaseController
+public class SubIngredientsController(ISubIngredientService subIngredientService, IAuthService authService) : BaseController
 {
+
+
     // URL: api/SubIngredients/GetByParentId/{id}
     // Retrieves all subingredients associated with a specific parent ingredient ID
     [HttpGet("{id}")]
@@ -18,7 +20,7 @@ public class SubIngredientsController(SubIngredientService subIngredientService,
     public async Task<IActionResult> GetByParentId(int id)
     {
         var subingredient = await subIngredientService.GetAllSubIngredientsByParentIdAsync(id);
-        if (subingredient == null)
+        if (!subingredient.Any())
         {
             return NotFound();
         }
