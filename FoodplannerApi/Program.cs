@@ -13,6 +13,8 @@ using FoodplannerModels.Auth;
 using FoodplannerModels.Image;
 using FoodplannerModels.Codes;
 using FoodplannerModels.Tags;
+using FoodplannerModels.Interfaces.ExternalApi;
+using FoodplannerModels.Interfaces.Miscellaneous;
 using FoodplannerServices.Account;
 using FoodplannerServices.Lunchbox;
 using FoodplannerServices.Image;
@@ -296,7 +298,10 @@ builder.Services.AddHttpClient<IPixabayApi, PixabayApi>();
 builder.Services.AddTransient<IWebClientWrapper, WebClientWrapper>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ITagService, TagService>();
-builder.Services.AddScoped<IPreferencesService, PreferencsService>();
+builder.Services.AddHttpClient<IAiApi, AiApi>();
+builder.Services.AddHttpClient<ICoreApi, CoreApi>();
+builder.Services.AddTransient<IDelayService, DelayService>();
+builder.Services.AddScoped<IPreferencesService, PreferencesService>();
 
 
 

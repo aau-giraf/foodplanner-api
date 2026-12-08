@@ -24,13 +24,14 @@ namespace FoodplannerServices.Auth
         }
 
         // Generates a JWT for a user
-        public string GenerateJWTToken(User user)
+        public string GenerateJWTToken(User user, string coreJWT)
         {
             // Converts user information into claims
             var claims = new List<Claim> {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim("RoleApproved", user.RoleApproved.ToString()),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim("CoreJWT", coreJWT)
             };
 
             // Converts user role into a claim
@@ -100,6 +101,17 @@ namespace FoodplannerServices.Auth
 
             // Return the Id claim value or a message if not found
             return roleClaim != null ? roleClaim.Value : "Role claim not found.";
+        }
+
+        public string RetrieveCoreTokenFromJwtToken(string token)
+        {
+            var jwtToken = ParseToken(token);
+
+            // Retrieve core token from claim
+            var coreClaim = jwtToken.Claims.FirstOrDefault(c => c.Type == "CoreJWT");
+
+            // Return the claim or message if not found
+            return coreClaim != null ? coreClaim.Value : "Core token not found.";
         }
 
         // Parses the token with "Bearer " prefix

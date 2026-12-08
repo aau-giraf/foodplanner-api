@@ -1,5 +1,6 @@
 using Npgsql;
 
+// Adds Preferences seeder to the DummyData.Foodplanner namespace
 namespace DummyData.Foodplanner;
 
 public static class PreferencesSeeder
@@ -119,6 +120,7 @@ public static class PreferencesSeeder
             child_id = @child_id AND food_name = @food_name);
             """;
 
+            // Create a new NpgsqlCommand
             await using var command = 
                 new NpgsqlCommand(preferenceSql, connection, transaction);
 

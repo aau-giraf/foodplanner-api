@@ -33,7 +33,7 @@ public static class TestAuthentication
         };
 
         // Generate a JWT using the existing authentication service
-        var token = authService.GenerateJWTToken(user);
+        var token = authService.GenerateJWTToken(user, "coreJWT");
 
         // Create an HTTP client
         var client = factory.CreateClient(

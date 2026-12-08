@@ -25,6 +25,7 @@ private readonly User user = new User
             Role = UserRole.Admin,
             RoleApproved = true
         };
+private readonly string coreJWT = "coreToken";
     
 //Helper method to create AuthService for GenerateJWTSecret
 private AuthService CreateAuthService(int secretLength)
@@ -59,7 +60,7 @@ public void GenerateJWTToken_ShouldPass_SecretIsEqualOrAbove256(int secretLength
     var AuthService = CreateAuthService(secretLength);
 
     //Act
-    var token = AuthService.GenerateJWTToken(user); ; 
+    var token = AuthService.GenerateJWTToken(user, coreJWT); ; 
 
     //Assert 
     Assert.IsType<string>(token);
@@ -76,7 +77,7 @@ public void GenerateJWTToken_ShouldPass_SecretIsEqualOrAbove256(int secretLength
 
     //Act & Assert
     //Throws an exception if secret length is below 256 bits else 
-    var exception = Assert.Throws<InvalidOperationException>(()=> {var token = AuthService.GenerateJWTToken(user); });
+    var exception = Assert.Throws<InvalidOperationException>(()=> {var token = AuthService.GenerateJWTToken(user, coreJWT); });
 
     //Makes sure the exception message is being thrown 
     Assert.Contains($"JWT_SECRET must be at least 256 bits long. Current size: {secretLength*8}", exception.Message, StringComparison.OrdinalIgnoreCase);
