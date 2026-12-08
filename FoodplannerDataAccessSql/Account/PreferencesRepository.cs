@@ -15,11 +15,11 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
 
         return await executor.QuerySingleAsync<int>(sql, new
         {
-            entity.Child_id,
-            entity.Rating,
-            entity.Food_name,
-            entity.Date,
-            entity.Food_image_id
+            Child_id = entity.Child_id,
+            Rating = entity.Rating,
+            Food_name = entity.Food_name,
+            Date = entity.Date,
+            Food_image_id = entity.Food_image_id
         });
     }
 
@@ -31,18 +31,18 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
 
         return await executor.QuerySingleAsync<int>(sql, new
         {
-            entity.Id,
-            entity.Rating,
-            entity.Food_name,
-            entity.Date,
-            entity.Food_image_id
+            Id = entity.Id,
+            Rating = entity.Rating,
+            Food_name = entity.Food_name,
+            Date = entity.Date,
+            Food_image_id = entity.Food_image_id
         });
     }
 
     // Method for deleting preferences
     public async Task<int> DeleteAsync(int preferenceId)
     {
-        var sql = "DELETE FROM preferences WHERE id = @id";
+        var sql = "DELETE FROM preferences WHERE id = @Id";
         return await executor.ExecuteAsync(sql, new {Id = preferenceId});
     }
 
@@ -54,17 +54,17 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
         return await executor.QueryAsync<PreferenceDTO>(sql, new { Id = id });
     }
 
-    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating)
+    public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating, int childId)
     {
-        var sql = "SELECT * FROM preferences WHERE rating = @Rating";
-        return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating});
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @ChildId";
+        return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating, Child_id = childId});
     }
     
     // Retrieves previously disliked foods that are eligible to be tried again
     public async Task<IEnumerable<Preference>> GetRetryCandidatesAsync(
         int childId,
         string dislikedRating,
-        DateTime cutoffDate,
+        DateOnly cutoffDate,
         int limit)
     {
         var sql = """

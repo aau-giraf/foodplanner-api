@@ -3,7 +3,7 @@ using FoodplannerModels.Tags;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
-// Adds CategoryController to the ../Test/Unit namespace
+// Adds CategoryControllerTest to the ../Test/Unit namespace
 namespace Test.Unit.Controller;
 
 public class CategoryControllerTest
@@ -13,6 +13,7 @@ public class CategoryControllerTest
     // Controller instance
     private readonly CategoryController _categoryController;
 
+    // Constructor
     public CategoryControllerTest()
     {
         // Initialize mock service
@@ -36,7 +37,7 @@ public class CategoryControllerTest
         };
 
         // Setup the Mock Category service to return 1 for the inputs ingredient_id and category_id
-        _mockCategoryService.Setup(repo => repo.CreateCategoryAsync(createCategory)).ReturnsAsync(1);
+        _mockCategoryService.Setup(service => service.CreateCategoryAsync(createCategory)).ReturnsAsync(1);
 
         // Act
         // Calls the CreateCategory on the controller layer 
@@ -63,7 +64,7 @@ public class CategoryControllerTest
         };
 
         // Setup the Mock Category service to return 0 for the inputs ingredient_id and category_id
-        _mockCategoryService.Setup(repo => repo.CreateCategoryAsync(createCategory)).ReturnsAsync(0);
+        _mockCategoryService.Setup(service => service.CreateCategoryAsync(createCategory)).ReturnsAsync(0);
 
         // Act
         // Calls the CreateCategory on the controller layer 
