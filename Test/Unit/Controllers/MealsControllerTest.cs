@@ -340,7 +340,7 @@ public class MealsControllerTests
         // Assert 
         Assert.IsType<BadRequestObjectResult>(result);
 
-        // Verify that the service was never called
+        // Verify that the service was called once 
         mockMealsService.Verify(
             service => service.CreateMealAsync(It.IsAny<MealCreateDTO>(), It.IsAny<int>()),
             Times.Once
