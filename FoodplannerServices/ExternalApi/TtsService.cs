@@ -9,8 +9,13 @@ namespace FoodplannerServices.ExternalApi;
 
 public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsService
 {
+    //Tracks ongoing audio generation requests by language and input text, preventing duplicate requests to GIRAF AI.
     private static readonly ConcurrentDictionary<(string Lang, string InputText),TaskCompletionSource<byte[]?>> PendingAudio = new();
+    
+    //Defines the maximum waiting time for an audio generation result.
     private static readonly TimeSpan AudioTimeout = TimeSpan.FromSeconds(15);
+    
+    // Retrieves existing audio or requests generation from GIRAF AI.
     public async Task<byte[]?> GetOrGenerateAudioAsync(TtsRequestDTO request)
     {
         // Validate and normalize the input
@@ -24,12 +29,16 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
             return existingAudio;
         }
 
+        //Create a unique key based on the language and normalized input text.
         var key = (lang, inputText);
 
+        //Create a completion source used to notify requests when audio is available.
         var completion = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        //Register a new pending generation or retrieve an existing one.
         var pending = PendingAudio.GetOrAdd(key, completion);
 
+        //If another request is already generating the audio, wait for its result instead of sending a duplicate AI request.
         if (!ReferenceEquals(pending, completion))
         {
             try
@@ -38,38 +47,44 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
             }
             catch (TimeoutException)
             {
+                //Return null if the audio is not received within the timeout.
                 return null;
             }
         }
-        
+
         try
         {
-            // Check the database again
+            //Check the database again in case the audio was saved between the initial lookup and the pending request registration.
             existingAudio = await ttsRepository.GetAudioAsync(lang, inputText);
 
             if (existingAudio != null)
             {
+                //Complete the pending requests using the existing audio.
                 completion.TrySetResult(existingAudio);
             }
             else
             {
+                //Request audio generation from GIRAF AI.
                 await aiApi.RequestSpeechAsync(lang, inputText);
             }
-
+            //Wait asynchronously for the audio generation to complete.
             return await completion.Task.WaitAsync(AudioTimeout);
         }
         catch (TimeoutException)
         {
+            //Attempt to complete all remaining pending requests with null if the operation times out.
             completion.TrySetResult(null);
             return await completion.Task;
         }
         catch (Exception ex)
         {
+            //Notify all waiting requests that an error occurred.
             completion.TrySetException(ex);
             return await completion.Task;
         }
         finally
         {
+            //Remove the pending generation regardless of its outcome.
             PendingAudio.TryRemove(key, out _);
         }
     }
@@ -134,7 +149,7 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
         // Save the generated audio to PostgreSQL
         await ttsRepository.SaveAudioAsync(lang, inputText, audioData);
 
-        // Complete pending requests
+        //Notify all requests waiting for this audio generation after the audio has been successfully saved.
         if (PendingAudio.TryGetValue((lang, inputText), out var pending))
         {
             pending.TrySetResult(audioData);
