@@ -3,11 +3,14 @@ using FoodplannerModels.Interfaces.Services;
 using FoodplannerModels.Interfaces.Repositories;
 using FoodplannerModels.Interfaces.ExternalApi;
 using System.Text.RegularExpressions;
+using System.Collections.Concurrent;
 
 namespace FoodplannerServices.ExternalApi;
 
 public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsService
 {
+    private static readonly ConcurrentDictionary<(string Lang, string InputText),TaskCompletionSource<byte[]?>> PendingAudio = new();
+    private static readonly TimeSpan AudioTimeout = TimeSpan.FromSeconds(15);
     public async Task<byte[]?> GetOrGenerateAudioAsync(TtsRequestDTO request)
     {
         // Validate the input
@@ -51,11 +54,54 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
             return existingAudio;
         }
 
-        // Request audio generation from GIRAF AI
-        await aiApi.RequestSpeechAsync(lang, inputText);
+        var key = (lang, inputText);
 
-        // Audio will be saved when GIRAF AI sends the callback
-        return null;
+        var completion = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var pending = PendingAudio.GetOrAdd(key, completion);
+
+        if (!ReferenceEquals(pending, completion))
+        {
+            try
+            {
+                return await pending.Task.WaitAsync(AudioTimeout);
+            }
+            catch (TimeoutException)
+            {
+                return null;
+            }
+        }
+        
+        try
+        {
+            // Check the database again
+            existingAudio = await ttsRepository.GetAudioAsync(lang, inputText);
+
+            if (existingAudio != null)
+            {
+                completion.TrySetResult(existingAudio);
+            }
+            else
+            {
+                await aiApi.RequestSpeechAsync(lang, inputText);
+            }
+
+            return await completion.Task.WaitAsync(AudioTimeout);
+        }
+        catch (TimeoutException)
+        {
+            completion.TrySetResult(null);
+            return await completion.Task;
+        }
+        catch (Exception ex)
+        {
+            completion.TrySetException(ex);
+            return await completion.Task;
+        }
+        finally
+        {
+            PendingAudio.TryRemove(key, out _);
+        }
     }
 
     // Processes generated audio received from GIRAF AI
@@ -117,5 +163,11 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
 
         // Save the generated audio to PostgreSQL
         await ttsRepository.SaveAudioAsync(lang, inputText, audioData);
+
+        // Complete pending requests
+        if (PendingAudio.TryGetValue((lang, inputText), out var pending))
+        {
+            pending.TrySetResult(audioData);
+        }
     }
 }
