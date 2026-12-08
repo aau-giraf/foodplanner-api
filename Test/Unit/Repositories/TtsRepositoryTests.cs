@@ -34,7 +34,7 @@ public class TtsRepositoryTests
     }
 
     [Fact]
-    [Trait("Tags", "Unit")]
+    [Trait("Category", "Unit")]
     public async Task GetAudioAsync_Success()
     {
         //Arrange
@@ -64,7 +64,7 @@ public class TtsRepositoryTests
     }
 
     [Fact]
-    [Trait("Tags", "Unit")]
+    [Trait("Category", "Unit")]
     public async Task GetAudioAsync_Null()
     {
         //Arrange
@@ -94,7 +94,7 @@ public class TtsRepositoryTests
     }
 
     [Fact]
-    [Trait("Tags", "Unit")]
+    [Trait("Category", "Unit")]
     public async Task SaveAudioAsync()
     {
         //Arrange
