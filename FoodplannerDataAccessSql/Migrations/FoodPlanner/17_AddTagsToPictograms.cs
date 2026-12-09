@@ -28,12 +28,12 @@ public class AddTagsToPictograms : Migration
         // Link the tag columns to ingredients table 
         Create.ForeignKey("fk_ingredient_id")
         .FromTable("tags").ForeignColumn("ingredient_id")
-        .ToTable("ingredients").PrimaryColumn("id");
+        .ToTable("ingredients").PrimaryColumn("id").OnDelete(Rule.Cascade);
 
         // Link the tag columns to categories table 
         Create.ForeignKey("fk_category_id")
         .FromTable("tags").ForeignColumn("category_id")
-        .ToTable("categories").PrimaryColumn("id");
+        .ToTable("categories").PrimaryColumn("id").OnDelete(Rule.Cascade);
 
         // Add column to ingredient table 
         Alter.Table("ingredients").AddColumn("is_stock_img").AsBoolean().NotNullable().WithDefaultValue(false);

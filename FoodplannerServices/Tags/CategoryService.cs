@@ -26,4 +26,17 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
         // Inserts category into database
         return await categoryRepository.InsertAsync(category);
     }
+
+    //Method for getting all Categories
+    public async Task<IEnumerable<Category>> GetAllCategoriesAsync()
+    {
+        try
+        {
+            return await categoryRepository.GetAllAsync();
+        }
+        catch (Exception exception)
+        {
+            throw new Exception($"Error retrieving all categories: {exception.Message}", exception);
+        }
+    }
 }

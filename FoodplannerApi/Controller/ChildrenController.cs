@@ -18,7 +18,7 @@ public class ChildrenController(IChildrenService childrenService, IAuthService a
         var idString = authService.RetrieveIdFromJwtToken(token);
         if (!int.TryParse(idString, out int id))
         {
-            return BadRequest(new ErrorResponseDTO { Message = ["Error"] });
+            return BadRequest(new ErrorResponseDTO { Message = "Error" });
         }
         var children = await childrenService.GetChildrenByParentIdAsync(id);
         return Ok(children);
@@ -60,7 +60,7 @@ public class ChildrenController(IChildrenService childrenService, IAuthService a
         {
             return Ok(new { Message = "Forældre tilføjet til barn" });
         }
-        return BadRequest(new ErrorResponseDTO { Message = new[] { "Kunne ikke tilføje forældre" } });
+        return BadRequest(new ErrorResponseDTO { Message = "Kunne ikke tilføje forældre" });
     }
 
     // URL: api/Children/RemoveParentFromChild/{childId}/parents/{userId}
@@ -75,7 +75,7 @@ public class ChildrenController(IChildrenService childrenService, IAuthService a
         {
             return NoContent();
         }
-        return NotFound(new ErrorResponseDTO { Message = new[] { "Forældre ikke fundet" } });
+        return NotFound(new ErrorResponseDTO { Message = "Forældre ikke fundet" });
     }
 
     // URL: api/Children/AddTeacherToChild/{childId}/{userId}
@@ -91,7 +91,7 @@ public class ChildrenController(IChildrenService childrenService, IAuthService a
         {
             return Ok(new { Message = "Lærer tilføjet til barn" });
         }
-        return BadRequest(new ErrorResponseDTO { Message = new[] { "Kunne ikke tilføje lærer" } });
+        return BadRequest(new ErrorResponseDTO { Message = "Kunne ikke tilføje lærer" });
     }
 
     // URL: api/Children/RemoveTeacherFromChild/{childId}/teachers/{userId}
@@ -107,7 +107,7 @@ public class ChildrenController(IChildrenService childrenService, IAuthService a
         {
             return NoContent();
         }
-        return NotFound(new ErrorResponseDTO { Message = new[] { "Lærer ikke fundet" } });
+        return NotFound(new ErrorResponseDTO { Message = "Lærer ikke fundet" });
     }
 
     // URL: api/Children/GetTeachersByChildId/{childId}
