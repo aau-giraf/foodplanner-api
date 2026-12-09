@@ -177,6 +177,38 @@
       "type": "Synchronous/HTTP"
     },
     {
+      "description": "a request for updating a user",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the user belonging to the id exists"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "email": "user@example.com",
+            "firstName": "string",
+            "lastName": "string",
+            "password": "string"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "PUT",
+        "path": "/legacy/foodplanner/api/admin/UpdateUser/1"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
       "description": "a request to delete a classroom",
       "pending": false,
       "providerStates": [
@@ -243,16 +275,16 @@
       "providerStates": [
         {
           "name": "that child does not exist"
-
         }
       ],
       "request": {
         "body": {
           "content": {
-            "email": "user@example.com",
-            "firstName": "string",
-            "lastName": "string",
-            "password": "string"
+            "childId": -1,
+            "classId": 2,
+            "firstName": "Hans",
+            "lastName": "Hansen",
+            "parentId": 1
           },
           "contentType": "application/json",
           "encoded": false

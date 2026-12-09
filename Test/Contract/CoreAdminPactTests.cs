@@ -52,10 +52,10 @@ public class CoreAdminPactTests
             using var http = new HttpClient { BaseAddress = context.MockServerUri }; // context.MockServerUri is the mock server provided by Pact
             var client = new CoreClient(http);
 
-            var updateResponse = await client.UpdateUserById();
+            var updateResponse = await client.UpdateUserById(1);
 
-            Assert.Equal(5, 2);
-        })
+            Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
+        });
     }
 
     public async Task GetUserByIdAsync_satisfies_the_contract_with_core()
