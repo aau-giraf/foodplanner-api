@@ -41,6 +41,7 @@ public class CoreClient(HttpClient httpClient)
     public async Task UpdateChildTestAsync(ChildrenDTO child)
     {
         await httpClient.PutAsJsonAsync(UpdateChildPath, child);
+    }
     public async Task DeleteClassroomTestAsync(int id)
     {
         await httpClient.DeleteAsync(DeleteClassroomPath + id);
