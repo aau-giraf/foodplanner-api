@@ -79,7 +79,7 @@ public class TagRepositoryTests
 
 
     [Fact]
-    [Trait("Tags", "Unit")]
+    [Trait("Category", "Unit")]
     public async Task CreateTag_Success()
     {
        // Arrange 
