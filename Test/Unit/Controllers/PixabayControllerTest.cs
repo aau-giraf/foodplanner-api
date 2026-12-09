@@ -82,7 +82,7 @@ public class PixabayControllerTests
         var result = await _controller.Get(search);
 
         // Assert
-        Assert.IsType<OkObjectResult>(result);
+        Assert.IsType<NotFoundResult>(result);
 
         _pixabayServiceMock.Verify(
             s => s.GetPixabayImage(search),

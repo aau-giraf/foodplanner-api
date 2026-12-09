@@ -297,7 +297,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<IIngredientsService,IngredientsService>();
 builder.Services.AddScoped<IMealsService, MealsService>();
 builder.Services.AddScoped<IPackedService,PackedService>();
-builder.Services.AddScoped<SubIngredientService>();
+builder.Services.AddScoped<ISubIngredientService, SubIngredientService>();
 builder.Services.AddHttpClient<IPixabayApi, PixabayApi>();
 builder.Services.AddTransient<IWebClientWrapper, WebClientWrapper>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
