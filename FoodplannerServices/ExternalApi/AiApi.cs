@@ -48,4 +48,48 @@ public class AiApi(HttpClient httpClient, IConfiguration configuration) : IAiApi
 		// Return the generated image ID
 		return imageId;
 	}
+
+	// Sends a text-to-speech generation request to GIRAF AI
+	public async Task RequestSpeechAsync(string lang, string inputText)
+	{
+		// Convert Foodplanner language codes to GIRAF AI language codes
+		string language = lang switch
+		{
+			"DA" => "da",
+			"EN" => "en",
+			_ => throw new ArgumentException("Unsupported language.")
+		};
+
+		// Generate a unique identifier containing the language
+		string ttsId = $"{language}_{Guid.NewGuid():N}";
+
+		// Create request body
+		using StringContent jsonContent = new(
+			JsonSerializer.Serialize(new
+			{
+				text = inputText,
+				ttsId,
+				originApp = "fp",
+				lang = language
+			}),
+			Encoding.UTF8,
+			"application/json"
+		);
+
+		// Send request to GIRAF AI
+		string url = $"{BASE_URL}/api/tts";
+
+		using HttpResponseMessage response = await httpClient.PostAsync(
+			url,
+			jsonContent
+		);
+
+		// GIRAF AI should acknowledge the queued request with 202 Accepted
+		if (response.StatusCode != System.Net.HttpStatusCode.Accepted)
+		{
+			throw new HttpRequestException(
+				$"GIRAF AI returned an unexpected status code: {response.StatusCode}"
+			);
+		}
+	}
 }

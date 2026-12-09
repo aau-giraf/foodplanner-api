@@ -5,6 +5,9 @@ using FoodplannerDataAccessSql.Migrations;
 using FoodplannerDataAccessSql.Image;
 using FoodplannerDataAccessSql.Codes;
 using FoodplannerDataAccessSql.Tags;
+using FoodplannerDataAccessSql.Tts;
+using FoodplannerModels.Interfaces.Repositories;
+using FoodplannerModels.Interfaces.Services;
 using FoodplannerModels;
 using FoodplannerModels.Account;
 using FoodplannerModels.FeedbackChat;
@@ -276,6 +279,7 @@ builder.Services.AddScoped<ISubIngredientRepository, SubIngredientRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ITagRepository, TagRepository>();
 builder.Services.AddScoped<IPreferencesRepository, PreferencesRepository>();
+builder.Services.AddScoped<ITtsRepository, TtsRepository>();
 
 
 // Add Services
@@ -302,7 +306,7 @@ builder.Services.AddHttpClient<IAiApi, AiApi>();
 builder.Services.AddHttpClient<ICoreApi, CoreApi>();
 builder.Services.AddTransient<IDelayService, DelayService>();
 builder.Services.AddScoped<IPreferencesService, PreferencesService>();
-
+builder.Services.AddScoped<ITtsService, TtsService>();
 
 
 // Builds the application
