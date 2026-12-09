@@ -70,7 +70,7 @@ public class TtsRepositoryTests
         //Arrange
         string lang_get = "DA";
         string input_text_get = "hej med dig!";
-        byte[] expected = null;
+        byte[]? expected = null;
 
         const string sql = """
             UPDATE tts
