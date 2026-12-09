@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using FoodplannerModels.Auth;
+using FoodplannerModels.DTOs.ExternalApi.Ai;
 
 // Adds the ImagesController to the FoodPlannerApi.controller namespace
 namespace FoodplannerApi.Controller;
@@ -29,23 +30,23 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int userId))
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["Invalid user ID"]});
+                return BadRequest(new ErrorResponseDTO {Message = "Invalid user ID"});
             }
 
             // Check that files were provided
             if (imageFiles.Count == 0)
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["No files were provided"]});
+                return BadRequest(new ErrorResponseDTO {Message = "No files were provided"});
             }
 
             // Validate the image files
             if (imageFiles.Any(file => file.Length == 0))
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["A file is empty"]});
+                return BadRequest(new ErrorResponseDTO {Message = "A file is empty"});
             }
             if (imageFiles.Any(file => file.Length >= _maxFileSize))
             {
-                return BadRequest(new ErrorResponseDTO {Message = ["A file is too big"]});
+                return BadRequest(new ErrorResponseDTO {Message = "A file is too big"});
             }
 
             // Create all food images
@@ -63,7 +64,7 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
         }
         catch (InvalidOperationException e)
         {
-            return BadRequest(new ErrorResponseDTO {Message = [e.Message]});
+            return BadRequest(new ErrorResponseDTO {Message = e.Message});
         }
     }
 
@@ -182,4 +183,90 @@ public class ImagesController(IFoodImageService foodImageService, IAuthService a
         var images = await foodImageService.GetAllStockImagesAsync();
         return Ok(images);
     }
+
+    // URL: api/Images/DeleteAiImage/{id}
+    // Deletes an image previously generated through GIRAF AI
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin, Parent")]
+    public async Task<IActionResult> DeleteAiImage([FromHeader(Name = "Authorization")] string token, string id)
+    {
+        // Generate body for delete request to CORE API
+        string coreToken = authService.RetrieveCoreTokenFromJwtToken(token);
+
+        // Call CORE API to delete image
+        try
+        {
+            string res = await foodImageService.DeleteAiImage(coreToken, id);
+            return Ok(res);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ErrorResponseDTO {Message = "Error deleting AI image: " + ex.Message});
+        }
+    }
+
+	// URL: api/Images/CreateAiImage
+	// Creates an AI-generated image based on a prompt. Returns 200 OK with the image
+	[HttpPost]
+	[Authorize(Roles = "Admin, Teacher, Parent")]
+	[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+	public async Task<IActionResult> CreateAiImage([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAiImageDTO req)
+	{
+		// Retrieve Core JWT from the provided token
+		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
+		if (string.IsNullOrEmpty(coreJWT))
+		{
+			return BadRequest(new ErrorResponseDTO {Message = "Invalid core token"});
+		}
+
+		// Retrieve UserId from the JWT token
+		var idString = authService.RetrieveIdFromJwtToken(token);
+		if (!int.TryParse(idString, out int userId))
+		{
+			return BadRequest(new ErrorResponseDTO {Message = "Invalid user ID"});
+		}
+
+        // Call the service to create the AI image
+        try
+        {
+            var image = await foodImageService.CreateAiImage(userId, coreJWT, req.Prompt);
+            return Ok(image);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ErrorResponseDTO {Message = "Error creating AI image: " + ex.Message});
+        }
+	}
+
+	// URL: api/Images/GetAiSavedImage
+	// Retrieves AI-generated images based on a list of imageIds. Returns 200 OK with
+	[HttpGet]
+	[Authorize(Roles = "Admin, Teacher, Parent, Child")]
+	[ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
+	public async Task<IActionResult> GetAiSavedImage([FromHeader(Name = "Authorization")] string token, [FromBody] List<string> imageIds)
+	{
+		// Retrieve Core JWT from the provided token
+		string coreJWT = authService.RetrieveCoreTokenFromJwtToken(token);
+		if (string.IsNullOrEmpty(coreJWT))
+		{
+			return BadRequest(new ErrorResponseDTO {Message = "Invalid core token"});
+		}
+
+		// Check if imageIds are provided
+		if (imageIds == null || !imageIds.Any())
+		{
+            return BadRequest(new ErrorResponseDTO {Message = "No imageIds provided"});
+		}
+
+		// Create a GetImageDTO object with the provided imageIds and coreJWT
+        try
+        {
+            var images = await foodImageService.GetAiSavedImage(new GetImageDTO { ImageIds = imageIds, CoreJWT = coreJWT });
+            return Ok(images);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ErrorResponseDTO {Message = "Error retrieving AI images: " + ex.Message});
+        }
+	}
 }

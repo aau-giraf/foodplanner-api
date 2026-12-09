@@ -40,7 +40,7 @@ public class CoreClassroomPactTests
             .WithHeader("Content-Type", "application/json; charset=utf-8")
             .WithJsonBody(Match.MinType(new
             {
-                classId = Match.Integer(1), 
+                classId = Match.Integer(1),
                 className = Match.Regex("1.Y", @"[0-9]\.[A-Z]"), // matches class names of the form "1.A", "2.B", "3.Y" etc.
             }, 1));
 
@@ -59,4 +59,49 @@ public class CoreClassroomPactTests
             Assert.Equal("1.Y", classroom.ClassName);
         });
     }
+
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task DeleteClassroomAsync_satisfies_the_contract_with_core()
+    {
+        _pact
+            .UponReceiving("a request to delete a classroom")
+            .Given("that classroom exists")
+            .WithRequest(HttpMethod.Delete, "/legacy/foodplanner/api/Classrooms/Delete/1")
+            .WillRespond()
+            .WithStatus(HttpStatusCode.OK)
+            .WithJsonBody(1); // 1 = success, has nothing to do with id of classroom
+
+        await _pact.VerifyAsync(async context =>
+        {
+            using HttpClient http = new HttpClient { BaseAddress = context.MockServerUri };
+            CoreClient client = new CoreClient(http);
+
+            await client.DeleteClassroomTestAsync(1);
+        });
+    }
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task createClassroomInOrganization_satisfies_the_contract_with_core()
+    {
+        _pact
+            .UponReceiving("A request to create a classroom")
+            .WithRequest(HttpMethod.Post, "/legacy/foodplanner/api/Classrooms/Create/2.B")
+            .WillRespond()
+            .WithStatus(HttpStatusCode.Created)
+            .WithJsonBody(1); // 1 = success
+
+        await _pact.VerifyAsync(async context =>
+        {
+            
+            using HttpClient http = new HttpClient { BaseAddress = context.MockServerUri };
+            CoreClient client = new CoreClient(http);
+
+            await client.CreateClassroomTestAsync("2.B");
+
+        });
+    }
+
 }
+

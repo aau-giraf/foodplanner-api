@@ -13,7 +13,6 @@ public class MealsDateTime: Migration
             ALTER COLUMN date TYPE DATE
             USING date::DATE;
         """);
-        Console.Write("test");
     }
 
     public override void Down()

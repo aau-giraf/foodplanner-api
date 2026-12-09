@@ -306,7 +306,9 @@ This will run the bash script once every minute and write the output to `docker-
        "JWT_SECRET": "local-development-secret-key-123",
        "BACKEND_PORT": "8080",
        "PIXABAY_API_KEY": "<PixaBayApiKey>", // Get the Pixabay API key from https://pixabay.com/api/docs/
-       "PIXABAY_API_URL": "https://pixabay.com/api/"
+       "PIXABAY_API_URL": "https://pixabay.com/api/",
+       "AI_BASE_URL": "<AI's IP-address>",
+       "CORE_BASE_URL": "<CORE's IP-address>"
    }
    ...
    ```
@@ -360,6 +362,9 @@ The API is documented using Swagger, available at:
 - http://localhost:8080/swagger/index.html
 
 ## Testing
+Before running the tests, Docker Desktop must be running, the Docker Compose files most be set up. The application must not be running while the tests are being executed, as this may cause conflicts between the application and testing environments.
+
+Some tests may fail depending on the machine's configuration. This particularly applies to the Pact contract tests between Core and Foodplanner, as the current Pact setup requires an x64 architecture.
 
 Navigate to the `Test` directory.
 
@@ -383,6 +388,12 @@ Run all Integration tests with:
 
 ```bash
 dotnet test --filter "Category=Integration"
+```
+
+Run all End-to-End tests with:
+
+```bash
+dotnet test --filter "Category=E2E"
 ```
 
 ## Dummy Data

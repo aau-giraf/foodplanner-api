@@ -5,4 +5,5 @@ namespace FoodplannerModels.Tags;
 public interface ICategoryService
 {
     Task<int> CreateCategoryAsync(CreateCategoryDTO createCategory);
+    Task<IEnumerable<Category>> GetAllCategoriesAsync();
 }

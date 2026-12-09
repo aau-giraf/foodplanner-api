@@ -4,6 +4,117 @@
   },
   "interactions": [
     {
+      "description": "A request to create a classroom",
+      "pending": false,
+      "request": {
+        "method": "POST",
+        "path": "/legacy/foodplanner/api/Classrooms/Create/2.B"
+      },
+      "response": {
+        "body": {
+          "content": 1,
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for a specific user",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "that user exists"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/legacy/foodplanner/api/Admin/Get/1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "email": "hans.hansen@email.com",
+            "firstName": "Hans",
+            "id": 1,
+            "lastName": "Hansen",
+            "role": 8,
+            "roleApproved": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.email": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+                }
+              ]
+            },
+            "$.firstName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[A-Za-z]+$"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lastName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[A-Za-z]+$"
+                }
+              ]
+            },
+            "$.role": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.roleApproved": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
       "description": "a request for all classes",
       "pending": false,
       "providerStates": [
@@ -66,6 +177,50 @@
       "type": "Synchronous/HTTP"
     },
     {
+      "description": "a request to delete a classroom",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "that classroom exists"
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "path": "/legacy/foodplanner/api/Classrooms/Delete/1"
+      },
+      "response": {
+        "body": {
+          "content": 1,
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to delete a user",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "that user exists"
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "path": "/legacy/foodplanner/api/Admin/Delete/1"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
       "description": "a request to remove a parent from a child",
       "pending": false,
       "providerStates": [
@@ -79,6 +234,85 @@
       },
       "response": {
         "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to update a child profile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "that child does not exist"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "childId": -1,
+            "classId": 2,
+            "firstName": "Hans",
+            "lastName": "Hansen",
+            "parentId": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.childId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.classId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.firstName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[A-Za-z]+$"
+                }
+              ]
+            },
+            "$.lastName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[A-Za-z]+$"
+                }
+              ]
+            },
+            "$.parentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "method": "PUT",
+        "path": "/legacy/foodplanner/api/Admin/UpdateChild"
+      },
+      "response": {
+        "status": 404
       },
       "type": "Synchronous/HTTP"
     }

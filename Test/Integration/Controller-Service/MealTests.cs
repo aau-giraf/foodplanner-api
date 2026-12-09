@@ -348,13 +348,13 @@ public class MealsTests
         };
         var packedMeal1 = new[]
         {
-            new Packed { Meal_id = mealId1, Ingredient_id = 1, order_no = 1 },
-            new Packed { Meal_id = mealId1, Ingredient_id = 2, order_no = 2 }
+            new Packed { Meal_id = mealId1, Ingredient_id = 1, Order_no = 1 },
+            new Packed { Meal_id = mealId1, Ingredient_id = 2, Order_no = 2 }
         };
         var packedMeal2 = new[]
         {
-            new Packed { Meal_id = mealId2, Ingredient_id = 2, order_no = 1 },
-            new Packed { Meal_id = mealId2, Ingredient_id = 3, order_no = 2 }
+            new Packed { Meal_id = mealId2, Ingredient_id = 2, Order_no = 1 },
+            new Packed { Meal_id = mealId2, Ingredient_id = 3, Order_no = 2 }
         };
 
         mockAuthService.Setup(a => a.RetrieveIdFromJwtToken(token)).Returns(userId.ToString());

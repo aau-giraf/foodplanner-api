@@ -5,7 +5,7 @@ using Npgsql;
 
 namespace Test.Integration.Repositories;
 
-[Collection("IntegrationDatabase")]
+[Collection("Database")]
 public class IngredientsTests
 {
     private readonly PostgreSQLConnectionFactory connectionFactory;

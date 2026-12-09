@@ -26,7 +26,7 @@ public class OneTimePasswordController(IOneTimePasswordService passwordService, 
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // If a childUser is specified, check if the parent has a relation to this child
@@ -35,7 +35,7 @@ public class OneTimePasswordController(IOneTimePasswordService passwordService, 
                 var children = await childrenService.GetChildrenByParentIdAsync(id);
                 if (!children.Any(c => c.ChildId == childUser.Value))
                 {
-                    return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                    return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
                 }
             }
 
@@ -66,7 +66,7 @@ public class OneTimePasswordController(IOneTimePasswordService passwordService, 
             var idString = authService.RetrieveIdFromJwtToken(token);
             if (!int.TryParse(idString, out int id))
             {
-                return BadRequest(new ErrorResponseDTO { Message = ["Invalid user ID"] });
+                return BadRequest(new ErrorResponseDTO { Message = "Invalid user ID" });
             }
 
             // Redeem the one-time password for the user
