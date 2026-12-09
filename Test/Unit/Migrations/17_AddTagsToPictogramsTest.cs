@@ -1,13 +1,10 @@
 using System.Data;
 using System.Reflection;
-using FluentMigrator;
 using FluentMigrator.Expressions;
 using FluentMigrator.Infrastructure;
 using FoodplannerDataAccessSql.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using NuGet.Frameworks;
-using Xunit;
 
 namespace Test.Unit.MigrationTests;
 
@@ -31,7 +28,7 @@ public class AddTagsToPictogramsTests
         return expressions;
     }
 
-        // Call the existing private SQL helper using mocked ADO.NET interfaces.
+    // Call the existing private SQL helper using mocked ADO.NET interfaces.
     // This does not connect to PostgreSQL or change production code.
     private static void InvokeUpdateSequence(
         IDbConnection connection,
@@ -61,7 +58,7 @@ public class AddTagsToPictogramsTests
             .Where(e=> e.TableName == "categories")
             .ToList(); 
 
-        // Asset
+        // Assert
         var table = Assert.Single(tables); 
         Assert.Equal(expectedColumns, table.Columns.Select(c=>c.Name));
     }
@@ -166,7 +163,7 @@ public class AddTagsToPictogramsTests
             .ToList();
         var deletedColumn = Assert.Single(expressions.OfType<DeleteColumnExpression>());
         
-            // Assert
+        // Assert
         Assert.Equal(3, expressions.Count);
         Assert.Equal(expectedTables, deleted);
         Assert.Equal(expectedColumn, Assert.Single(deletedColumn.ColumnNames));

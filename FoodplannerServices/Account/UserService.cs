@@ -1,11 +1,13 @@
 using FoodplannerModels.Account;
 using FoodplannerModels.Auth;
+using FoodplannerModels.Interfaces.ExternalApi;
+using FoodplannerServices.ExternalApi;
 
 // Adds the UserService to the FoodplannerService.Account namespace 
 namespace FoodplannerServices.Account;
 
 public class UserService(IUserRepository userRepository, IAuthService authService,
-        IChildrenRepository childrenRepository, IPasswordHandler passwordHandler) : IUserService
+        IChildrenRepository childrenRepository, IPasswordHandler passwordHandler, ICoreApi coreApi) : IUserService
 {
     // Retrieves all users from database 
     public async Task<IEnumerable<UserDTO>> GetAllUsersAsync()
@@ -126,8 +128,15 @@ public class UserService(IUserRepository userRepository, IAuthService authServic
             throw new InvalidOperationException("Forkert brugernavn eller adgangskode");
         }
 
+        // Generate CORE JWT
+        string coreJWT = await coreApi.LoginCore( new LoginDTO
+        {
+            Username = email,
+            Password = password
+        });
 
-        var jwt = authService.GenerateJWTToken(user);
+        // Generate our own JWT for frontend
+        var jwt = authService.GenerateJWTToken(user, coreJWT);
         var userCreds = new UserCredsDTO
         {
             JWT = jwt,
@@ -170,10 +179,17 @@ public class UserService(IUserRepository userRepository, IAuthService authServic
         {
             throw new InvalidOperationException("Bruger ikke fundet");
         }
-
         user.Id = id;
 
-        var jwt = authService.GenerateJWTToken(user);
+        // Generate CORE JWT (currently uncompatible)
+        string coreJWT = await coreApi.LoginCore( new LoginDTO
+        {
+            Username = "not",
+            Password = "compatible"
+        });
+
+        // Generate our own JWT for the frontend
+        var jwt = authService.GenerateJWTToken(user, coreJWT);
         var userCreds = new UserCredsDTO
         {
             JWT = jwt,

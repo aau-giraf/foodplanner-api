@@ -25,6 +25,15 @@
             "role": 8,
             "roleApproved": true
           },
+      "description": "A request to create a classroom",
+      "pending": false,
+      "request": {
+        "method": "POST",
+        "path": "/legacy/foodplanner/api/Classrooms/Create/2.B"
+      },
+      "response": {
+        "body": {
+          "content": 1,
           "contentType": "application/json",
           "encoded": false
         },
@@ -160,6 +169,11 @@
       "providerStates": [
         {
           "name": "that user exists"
+      "description": "a request to delete a classroom",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "that classroom exists"
         }
       ],
       "request": {
