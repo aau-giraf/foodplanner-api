@@ -24,6 +24,7 @@ public class TtsService(ITtsRepository ttsRepository, IAiApi aiApi) : ITtsServic
             throw new ArgumentNullException(nameof(request));
         }
 
+        // Validate that the language and input text are not null, empty, or whitespace.
         if (string.IsNullOrWhiteSpace(request.Lang))
         {
             throw new ArgumentException("Language cannot be empty.");

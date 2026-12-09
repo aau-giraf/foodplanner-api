@@ -319,7 +319,7 @@ public class TtsServiceTests
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<byte[]>()), Times.Never);
     }
 
-    [Fact] // emillie, marie, kia, emma
+    [Fact]
     [Trait("Category", "Unit")]
     public async Task SaveGeneratedAudioAsync_WhenTextExceeds500Characters_ThrowsArgumentException()
     {
