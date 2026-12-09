@@ -56,7 +56,7 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
 
     public async Task<IEnumerable<PreferenceDTO>> GetPreferencesFromRatingAsync(string rating, int childId)
     {
-        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @ChildId";
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @Child_id";
         return await executor.QueryAsync<PreferenceDTO>(sql, new {Rating = rating, Child_id = childId});
     }
     
@@ -77,7 +77,7 @@ public class PreferencesRepository(IDapperExecutor executor) : IPreferencesRepos
                     rating AS "Rating",
                     date AS "Date"
                 FROM preferences
-                WHERE child_id = @ChildId
+                WHERE child_id = @Child_id
                 ORDER BY LOWER(TRIM(food_name)), date DESC, id DESC
             )
             SELECT *

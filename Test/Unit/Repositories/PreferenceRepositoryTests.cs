@@ -205,7 +205,7 @@ public class PreferencesRepositoryTests
         
         };
 
-        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @ChildId";
+        var sql = "SELECT * FROM preferences WHERE rating = @Rating AND child_id = @Child_id";
 
         mockExecutor
             .Setup(e => e.QueryAsync<PreferenceDTO>(
@@ -276,7 +276,7 @@ public class PreferencesRepositoryTests
                     rating AS "Rating",
                     date AS "Date"
                 FROM preferences
-                WHERE child_id = @ChildId
+                WHERE child_id = @Child_id
                 ORDER BY LOWER(TRIM(food_name)), date DESC, id DESC
             )
             SELECT *
