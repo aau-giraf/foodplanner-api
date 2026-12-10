@@ -1,6 +1,5 @@
 using FoodplannerModels.Lunchbox;
 using FoodplannerDataAccessSql.Lunchbox;
-using FoodplannerModels.Tags;
 
 namespace FoodplannerServices.Lunchbox;
 

@@ -1,10 +1,7 @@
-using System.Data.Common;
-using DummyData.Foodplanner;
 using FoodplannerApi.Controller;
 using FoodplannerModels.Auth;
 using FoodplannerModels.Lunchbox;
 using FoodplannerServices.Lunchbox;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 

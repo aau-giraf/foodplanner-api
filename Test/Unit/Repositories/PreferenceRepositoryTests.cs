@@ -1,8 +1,6 @@
 using FoodplannerDataAccessSql;
 using FoodplannerDataAccessSql.Account;
-using FoodplannerDataAccessSql.Lunchbox;
 using FoodplannerModels.Account;
-using FoodplannerModels.Lunchbox;
 using FoodplannerModels.Preferences;
 using Moq;
 

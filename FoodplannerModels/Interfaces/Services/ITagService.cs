@@ -1,5 +1,3 @@
-using FoodplannerModels.Lunchbox;
-using FoodplannerModels.Tags;
 using FoodplannerModels.Image;
 
 // Adds Interface TagService to the class to the FoodplannerServices.Tags namespace

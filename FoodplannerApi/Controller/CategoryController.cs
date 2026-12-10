@@ -1,5 +1,4 @@
 using FoodplannerModels.Tags;
-using FoodplannerServices.Tags;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

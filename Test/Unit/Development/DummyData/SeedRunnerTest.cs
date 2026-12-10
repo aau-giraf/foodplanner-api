@@ -1,5 +1,3 @@
-
-using Xunit;
 using Npgsql;
 
 namespace Test.Unit.DummyData;

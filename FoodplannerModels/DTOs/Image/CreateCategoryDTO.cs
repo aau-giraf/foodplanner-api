@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace FoodplannerModels.Tags;
 
 public class CreateCategoryDTO

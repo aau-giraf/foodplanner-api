@@ -1,4 +1,3 @@
-
 using FoodplannerApi.Controller;
 using FoodplannerDataAccessSql.Lunchbox;
 using FoodplannerModels.Lunchbox;
@@ -6,7 +5,6 @@ using FoodplannerServices.Lunchbox;
 using FoodplannerModels.Auth;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using FoodplannerModels.Account;
 
 namespace Test.Integration.Controllers;
 

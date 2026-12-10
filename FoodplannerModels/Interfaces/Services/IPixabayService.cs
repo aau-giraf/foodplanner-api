@@ -1,6 +1,4 @@
 using FoodplannerModels.Image;
-using FoodplannerModels.Lunchbox;
-using FoodplannerModels.Tags;
 
 namespace FoodplannerServices.Image;
 

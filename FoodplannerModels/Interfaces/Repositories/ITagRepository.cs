@@ -1,4 +1,3 @@
-using FoodplannerModels;
 using FoodplannerModels.Tags;
 
 namespace FoodplannerDataAccessSql.Tags;

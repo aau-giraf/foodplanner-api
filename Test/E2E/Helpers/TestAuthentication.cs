@@ -1,7 +1,6 @@
 using System.Net.Http.Headers;
 using FoodplannerModels.Account;
 using FoodplannerModels.Auth;
-using FoodplannerServices.Auth;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 

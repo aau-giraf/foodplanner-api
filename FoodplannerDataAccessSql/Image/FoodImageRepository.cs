@@ -52,7 +52,6 @@ public class FoodImageRepository : IFoodImageRepository
         }
     }
 
-    // IFoodImageRepository specific methods (extended from IGenericRepository class)
     // Asynchronously runs GetAllSync from this class 
     public async Task<IEnumerable<FoodImage>> GetAllImagesAsync()
     {

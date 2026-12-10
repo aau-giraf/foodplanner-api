@@ -1,13 +1,9 @@
 using System.Data;
-using System.Reflection;
-using FluentMigrator;
 using FluentMigrator.Expressions;
 using FluentMigrator.Infrastructure;
 using FoodplannerDataAccessSql.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using NuGet.Frameworks;
-using Xunit;
 using FluentMigrator.Model;
 
 namespace Test.Unit.MigrationTests;

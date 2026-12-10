@@ -1,7 +1,6 @@
 using FoodplannerModels.Account;
 using FoodplannerModels.Auth;
 using FoodplannerModels.Interfaces.ExternalApi;
-using FoodplannerServices.ExternalApi;
 
 // Adds the UserService to the FoodplannerService.Account namespace 
 namespace FoodplannerServices.Account;
