@@ -28,7 +28,7 @@ public class CoreChildrenPactTests
         _pact
             .UponReceiving("a request to remove a parent from a child")
             .Given("parent 2 is linked to child 5")
-            .WithRequest(HttpMethod.Delete, "/legacy/foodplanner/api/Children/RemoveParentFromChild/5/parents/2")
+            .WithRequest(HttpMethod.Delete, "/legacy/foodplanner/api/Children/RemoveParentFromChild/6/parents/3")
             .WillRespond()
             .WithStatus(HttpStatusCode.NoContent);
 
