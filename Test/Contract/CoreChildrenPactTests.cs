@@ -27,7 +27,7 @@ public class CoreChildrenPactTests
         // Core has no provider-state handler, so this state must match core's dev seed
         _pact
             .UponReceiving("a request to remove a parent from a child")
-            .Given("parent 2 is linked to child 5")
+            .Given("parent 3 is linked to child 6")
             .WithRequest(HttpMethod.Delete, "/legacy/foodplanner/api/Children/RemoveParentFromChild/6/parents/3")
             .WillRespond()
             .WithStatus(HttpStatusCode.NoContent);
