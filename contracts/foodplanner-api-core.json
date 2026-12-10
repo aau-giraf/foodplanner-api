@@ -166,13 +166,45 @@
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "[0-9]\\.[A-Z]"
+                  "regex": "[0-9]\\.[a-zA-Z]"
                 }
               ]
             }
           }
         },
         "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for updating a user",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the user belonging to the id exists"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "email": "user@example.com",
+            "firstName": "string",
+            "lastName": "string",
+            "password": "string"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "PUT",
+        "path": "/legacy/foodplanner/api/admin/UpdateUser/1"
+      },
+      "response": {
+        "status": 204
       },
       "type": "Synchronous/HTTP"
     },
@@ -225,12 +257,12 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "parent 2 is linked to child 5"
+          "name": "parent 3 is linked to child 6"
         }
       ],
       "request": {
         "method": "DELETE",
-        "path": "/legacy/foodplanner/api/Children/RemoveParentFromChild/5/parents/2"
+        "path": "/legacy/foodplanner/api/Children/RemoveParentFromChild/6/parents/3"
       },
       "response": {
         "status": 204

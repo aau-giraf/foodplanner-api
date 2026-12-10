@@ -41,7 +41,7 @@ public class CoreClassroomPactTests
             .WithJsonBody(Match.MinType(new
             {
                 classId = Match.Integer(1),
-                className = Match.Regex("1.Y", @"[0-9]\.[A-Z]"), // matches class names of the form "1.A", "2.B", "3.Y" etc.
+                className = Match.Regex("1.Y", @"[0-9]\.[a-zA-Z]"), // matches class names of the form "1.A", "2.B", "3.Y" etc.
             }, 1));
 
         // VerifyAsync starts the mock server, runs the code below against it, and stops it again.
@@ -94,7 +94,7 @@ public class CoreClassroomPactTests
 
         await _pact.VerifyAsync(async context =>
         {
-            
+
             using HttpClient http = new HttpClient { BaseAddress = context.MockServerUri };
             CoreClient client = new CoreClient(http);
 

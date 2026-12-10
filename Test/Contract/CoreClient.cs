@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FoodplannerModels.Account;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Test.Contract;
 // this is a mock core client. Its purpose is to test the wrapper logic around a core-adapter endpoint. 
@@ -10,6 +11,7 @@ public class CoreClient(HttpClient httpClient)
 {
     // add a new URI here when writing a new Pact test for an endpoint
     private const string GetAllClassroomsPath = "/legacy/foodplanner/api/Classrooms/GetAll";
+    private const string UpdateUserByIdPath = "/legacy/foodplanner/api/admin/UpdateUser/"; // + {id}
     private const string DeleteClassroomPath = "legacy/foodplanner/api/Classrooms/Delete/"; // + {id}
 
     private const string CreateClassroomPath = "/legacy/foodplanner/api/Classrooms/Create/";
@@ -28,6 +30,18 @@ public class CoreClient(HttpClient httpClient)
     {
         var classrooms = await httpClient.GetFromJsonAsync<List<Classroom>>(GetAllClassroomsPath);
         return classrooms ?? [];
+    }
+
+    public async Task<HttpResponseMessage> UpdateUserById(int id)
+    {
+        HttpContent content = JsonContent.Create(new UserUpdateDTO
+        {
+            FirstName = "string",
+            LastName = "string",
+            Email = "user@example.com",
+            Password = "string"
+        });
+        return await httpClient.PutAsync(UpdateUserByIdPath + id, content);
     }
 
     public async Task<UserDTO?> GetUserByIdTestAsync(int id)
