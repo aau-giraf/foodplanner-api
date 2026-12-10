@@ -37,7 +37,7 @@ public class CoreChildrenPactTests
             using HttpClient http = new HttpClient { BaseAddress = context.MockServerUri };
             CoreClient client = new CoreClient(http);
 
-            HttpStatusCode status = await client.RemoveParentFromChildAsync(5, 2);
+            HttpStatusCode status = await client.RemoveParentFromChildAsync(6, 3);
 
             Assert.Equal(HttpStatusCode.NoContent, status);
         });
