@@ -24,7 +24,7 @@ public class CoreChildrenPactTests
     [Trait("Category", "Integration")]
     public async Task RemoveParentFromChildAsync_satisfies_the_contract_with_core()
     {
-        // Core has no provider-state handler, so this state must match core's dev seed: parent 2 (Lone) is a guardian of child 5 (Erik).
+        // Core has no provider-state handler, so this state must match core's dev seed
         _pact
             .UponReceiving("a request to remove a parent from a child")
             .Given("parent 2 is linked to child 5")
