@@ -2,7 +2,6 @@ using FluentMigrator.Expressions;
 using FluentMigrator.Infrastructure;
 using FoodplannerDataAccessSql.Migrations;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualBasic;
 using Moq;
 
 // Adds 19_AddPreferencesTableTest to the ../Test/Unit namespace

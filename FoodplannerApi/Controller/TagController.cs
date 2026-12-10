@@ -4,15 +4,13 @@ using FoodplannerServices.Tags;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-
-
 // Adds the TagController to the FoodPlannerApi.controller namespace
 namespace FoodplannerApi.Controller;
 
 public class TagController(ITagService tagService, IFoodImageService foodImageService) : BaseController
 {
     // URL : "api/Tag/CreateTag"
-     // Creates a new tag from category ID and ingredient ID
+    // Creates a new tag from category ID and ingredient ID
     // When success returns 201, when failed returns 400
     [HttpPost]
     [Authorize(Roles = "Parent, Teacher")]
@@ -50,7 +48,5 @@ public class TagController(ITagService tagService, IFoodImageService foodImageSe
             var images = await tagService.GetImagesFromTagsAsync(tags);
             return Ok(images);
         }
-    
     }
-
 }

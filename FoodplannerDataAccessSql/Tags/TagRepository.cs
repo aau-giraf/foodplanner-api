@@ -1,4 +1,3 @@
-using Dapper;
 using FoodplannerModels.Tags;
 
 namespace FoodplannerDataAccessSql.Tags;

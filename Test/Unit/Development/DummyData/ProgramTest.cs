@@ -1,5 +1,3 @@
-using Xunit;
-
 namespace Test.Unit.DummyData;
 
 public class ProgramTest

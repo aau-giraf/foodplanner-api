@@ -5,7 +5,6 @@ using FluentMigrator.Infrastructure;
 using FoodplannerDataAccessSql.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Xunit;
 
 namespace Test.Unit.MigrationTests;
 

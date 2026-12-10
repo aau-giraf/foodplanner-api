@@ -1,5 +1,3 @@
-using System.Net;
-
 namespace FoodplannerServices.Image;
 
 public class WebClientWrapper : IWebClientWrapper

@@ -1,5 +1,4 @@
 using FoodplannerModels.Account;
-using FoodplannerModels.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using FoodplannerModels.Preferences;

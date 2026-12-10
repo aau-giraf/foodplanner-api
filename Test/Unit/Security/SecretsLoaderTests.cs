@@ -3,7 +3,6 @@ using Infisical.Sdk;
 using Microsoft.Extensions.Configuration;
 
 namespace Test.Unit.Secret;
-
 public class SecretsLoaderTests
 {
     [Fact]

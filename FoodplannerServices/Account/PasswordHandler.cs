@@ -1,4 +1,3 @@
-
 namespace FoodplannerModels.Account;
 
 // Class to contain password encryption and password verification methods
