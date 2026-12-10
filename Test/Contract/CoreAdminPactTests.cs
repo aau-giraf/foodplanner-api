@@ -58,6 +58,8 @@ public class CoreAdminPactTests
         });
     }
 
+    [Fact]
+    [Trait("Category", "Integration")]
     public async Task GetUserByIdAsync_satisfies_the_contract_with_core()
     {
         _pact
