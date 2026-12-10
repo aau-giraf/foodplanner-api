@@ -168,12 +168,12 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "parent 2 is linked to child 5"
+          "name": "parent 3 is linked to child 6"
         }
       ],
       "request": {
         "method": "DELETE",
-        "path": "/legacy/foodplanner/api/Children/RemoveParentFromChild/5/parents/2"
+        "path": "/legacy/foodplanner/api/Children/RemoveParentFromChild/6/parents/3"
       },
       "response": {
         "status": 204
