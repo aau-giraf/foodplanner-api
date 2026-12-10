@@ -94,7 +94,7 @@ public class CoreClassroomPactTests
 
         await _pact.VerifyAsync(async context =>
         {
-            
+
             using HttpClient http = new HttpClient { BaseAddress = context.MockServerUri };
             CoreClient client = new CoreClient(http);
 
