@@ -64,9 +64,6 @@ Ensure you have the following installed:
 - [ASP.NET Core SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 - [Docker](https://www.docker.com) (optional, for containerized deployment)
 
-An active [Infisical](https://infisical.com/) project must exist for managing secrets, either use the existing project, create a new one or overwrite all secrets.
-Refer to [Installation 4. Setup development environment](#Installation) on how to overwrite secrets locally.
-
 ### Installation
 
 1. Clone the repository:
@@ -87,9 +84,12 @@ cd foodplanner-api/FoodplannerApi
 dotnet restore
 ```
 
-4. Setup development environment:
+**If you are looking for server setup, look in the bottom of the README**
+### Running the API Locally
 
-Make sure to have a JSON file called `appsettings.Development.json` in the same directory as `appsettings.json`, containing the following properties.
+1. Setup development environment:
+
+Create a new JSON file called `appsettings.Development.json` in the same directory as `appsettings.json` (foodplanner-api/FoodplannerApi), containing the following properties.
 
 ```json
 {
@@ -102,32 +102,338 @@ Make sure to have a JSON file called `appsettings.Development.json` in the same 
   "Infisical": {
     "ClientId": "<ClientId>",
     "ClientSecret": "<ClientSecret>",
-    "Workspace": "<Workspace>"
+    "Workspace": "<Workspace>",
+
+    "DB_HOST": "localhost",
+    "DB_PORT": "7654",
+    "DB_NAME": "giraf",
+    "DB_USER": "postgres",
+    "DB_PASS": "postgres",
+
+    "CORE_DB_HOST": "localhost",
+    "CORE_DB_PORT": "7655",
+    "CORE_DB_NAME": "giraf_core_mock",
+    "CORE_DB_USER": "postgres",
+    "CORE_DB_PASS": "postgres",
+
+    "JWT_SECRET": "local-development-secret-key-123",
+    "BACKEND_PORT": "8080",
+    "PIXABAY_API_KEY": "<PixaBayApiKey>", // Get the Pixabay API key from https://pixabay.com/api/docs/
+    "PIXABAY_API_URL": "https://pixabay.com/api/",
+    "AI_BASE_URL": "<AI's IP-address>",
+    "CORE_BASE_URL": "<CORE's IP-address>"
   }
 }
 ```
 
-Overwriting environment variables is possible, this is done by adding to the `"Infisical"` group.
-Example
+2. Have docker installed. Create a new file called `docker-compose.yml`, in the root directory, and copy the content from the `docker-compose-example.yml` file into it. 
 
-```json
-...
-"Infisical": {
-    "ClientId": "<ClientId>",
-    "ClientSecret": "<ClientSecret>",
-    "Workspace": "<Workspace>",
-    "DB_HOST": "anotherValue"
-  }
-...
+3. Change directory to the folder containing the yml file:
+
+   ```bash
+   cd PATH TO YOUR FOLDER.
+   ```
+
+4. Run the docker compose file using the following command:
+   ```bash
+   docker compose -f docker-compose.yml up -d
+   ```
+
+6. Navigate to the project directory:
+
+   ```bash
+   cd foodplanner-api/FoodplannerApi
+   ```
+
+7. Start the API locally:
+
+   ```bash
+   dotnet run
+   ```
+  
+## Database Documentation
+
+> [!NOTE]
+> **_Adminer are interfaces to alter PostgreSQL database. (You can also use pgAdmin or any other tools for the database)_** <br>
+> **Adminer**: http://localhost:8000/ <br>
+#### Foodplanner DB login credentials
+> **System**: PostgreSQL<br>
+> **Server**: postgres<br>
+> **Username**: postgres<br>
+> **Password**: postgres<br>
+> **Database**: giraf<br>
+#### CoreMock DB login credentials
+> **System**: PostgreSQL<br>
+> **Server**: core-postgres<br>
+> **Username**: postgres<br>
+> **Password**: postgres<br>
+> **Database**: giraf_core_mock<br>
+
+## API Documentation
+
+The API is documented using Swagger, available at:
+
+- http://localhost:8080/swagger/index.html
+
+## Testing
+Before running the tests, Docker Desktop must be running, the Docker Compose files most be set up. The application must not be running while the tests are being executed, as this may cause conflicts between the application and testing environments.
+
+Some tests may fail depending on the machine's configuration. This particularly applies to the Pact contract tests between Core and Foodplanner, as the current Pact setup requires an x64 architecture.
+
+Navigate to the `Test` directory.
+
+```bash
+cd foodplanner-api/Test
 ```
 
-### Github Actions
+Run all tests with:
 
-Ensure github actions is correctly setup.
+```bash
+dotnet test
+```
 
-TODO: vi skal lige have skrevet den her færdig når vi ved hvad der skal gøres i forhold til docker hub.
+Run all Unit tests with:
 
-### Server Setup
+```bash
+dotnet test --filter "Category=Unit"
+```
+
+Run all Integration tests with:
+
+```bash
+dotnet test --filter "Category=Integration"
+```
+
+Run all End-to-End tests with:
+
+```bash
+dotnet test --filter "Category=E2E"
+```
+
+## Dummy Data
+
+The project includes a dummy data generator located in `Development/DummyData`, which can populate both the CoreMock and Foodplanner databases with predefined test data for development purposes.
+
+### Prerequisites
+
+Before generating dummy data, the following requirements must be met:
+
+1. The application must be configured to run locally, with `appsettings.Development.json` providing the necessary local database configuration through the Infisical settings.
+2. The PostgreSQL Docker containers must be running.
+3. The backend application must have been started at least once to initialize both databases and apply the required migrations through FluentMigrator.
+
+Once the databases have been initialized, the backend application does not need to remain running while generating dummy data. However, the PostgreSQL containers must remain active.
+
+### Database Requirements
+
+The dummy data generator is currently designed to work with clean databases, as some seeders rely on predefined IDs and relationships between records.
+
+If either database already contains data, the generated IDs may not match the expected values, potentially causing foreign key constraint violations.
+
+To ensure a clean database, the existing development database data can be removed by resetting the PostgreSQL storage used by the Docker containers.
+
+The relevant directories in the current local setup are:
+
+- `core-postgres`
+- `postgres`
+
+**Warning:** Removing these directories will permanently delete any database data stored within them. Stop the relevant containers before removing their data, and ensure that the directories are the actual storage locations used by Docker.
+
+After resetting the databases, restart the Docker containers and run the backend application again to recreate the database schemas through FluentMigrator.
+
+**Note:** PostgreSQL auto-increment sequences are not necessarily reset when records are deleted or transactions are rolled back. Therefore, a database with no records is not necessarily equivalent to a newly initialized database.
+
+### Running the Dummy Data Generator
+
+The dummy data generator can be executed from the repository root using the following commands:
+
+**Generate data for both databases (default):**
+
+```bash
+dotnet run --project Development/DummyData
+```
+
+Alternatively, explicitly specify the `all` argument:
+
+```bash
+dotnet run --project Development/DummyData -- all
+```
+
+**Generate data for the Foodplanner database only:**
+
+```bash
+dotnet run --project Development/DummyData -- foodplanner
+```
+
+**Generate data for the CoreMock database only:**
+
+```bash
+dotnet run --project Development/DummyData -- core
+```
+
+The generator can only be executed in the `Development` environment.
+
+### Adding or Modifying Dummy Data
+
+All dummy data definitions are located within the `Development/DummyData` directory.
+
+The generator is divided into two main directories:
+
+- `CoreMock/` — Contains seeders for users, classrooms, children, relationships, images, and other CoreMock data.
+- `Foodplanner/` — Contains seeders for meals, ingredients, packed items, and other Foodplanner data.
+
+Each seeder is responsible for inserting predefined records into its corresponding database tables.
+
+To add or modify dummy data, locate the relevant seeder and update its predefined data. New seeders must be registered in either `CoreMockSeeder.cs` or `FoodplannerSeeder.cs` to be executed.
+
+The order of execution is important, as records referenced by foreign keys must be inserted before their dependent records.
+
+### Transactions and Error Handling
+
+The generator uses PostgreSQL transactions to ensure that database operations are handled consistently.
+
+When generating dummy data:
+
+- All seeders for a selected database execute within a single transaction.
+- If every seeder completes successfully, the transaction is committed.
+- If a seeder fails, the transaction is rolled back, preventing partial data insertion within that database.
+- When using `all`, the CoreMock and Foodplanner databases are processed in separate transactions. A successful CoreMock transaction is not rolled back if Foodplanner subsequently fails.
+
+**Important:** Although failed transactions are rolled back, PostgreSQL auto-increment sequences may still advance. Since some seeders currently depend on predefined IDs, a failed execution may require resetting the affected development database before attempting another run.
+
+### Inserted Dummy Users
+#### Parent user
+> **Email**: parent@example.com<br>
+> **Password**: 1234<br>
+#### Admin user
+> **Email**: admin@example.com<br>
+> **Password**: 1234<br>
+#### Teacher user
+> **Email**: teacher@example.com<br>
+> **Password**: 1234<br>
+
+# Contributing
+
+Contributions are welcome! Follow these steps:
+
+1. Create a branch for your feature or bugfix:
+
+```bash
+git checkout -b feature-name
+```
+
+2. Commit your changes:
+
+```bash
+git commit -m "Add feature name"
+```
+
+3. Push to the branch:
+
+```bash
+git push origin feature-name
+```
+
+4. Open a pull request to the staging branch, test it, and then create a new pull request for main.
+
+# Rules for Endpoints
+
+All endpoints must follow the base format:
+
+`api/[controller]/[action]`
+
+The `[controller]` and `[action]` are placeholders identifying the controller and the method handling the HTTP request.
+
+Additional route parameters may be appended when necessary:
+
+`api/[controller]/[action]/{parameter}`
+
+- **[controller]:** The name of the controller handling the HTTP requests.
+- **[action]:** The method or operation being performed.
+- **{parameter}:** A value required by the endpoint, typically an entity's primary key, but other values may be used when appropriate.
+
+Endpoints may contain multiple route parameters if required by the operation.
+
+## Naming Convention
+
+Controller and action names must use **PascalCase**.
+
+Action names should clearly describe the operation being performed and, when necessary, the entity or condition involved.
+
+## Operations on a Specific Entity
+
+Endpoints performing Get, Update, or Delete operations on a specific entity must include the identifier in the URL path.
+
+The identifier will typically be the entity's primary key, represented by `/{id}`. However, other identifiers or parameters may be used when appropriate and should be named descriptively.
+
+Examples:
+
+- `api/Admin/Get/{id}`
+- `api/Admin/Update/{id}`
+- `api/Admin/Delete/{id}`
+- `api/Admin/GetByUsername/{username}`
+
+## Retrieving All Data
+
+Endpoints retrieving all entities of a given type without additional conditions must use the action name `GetAll`.
+
+Example:
+
+`api/Classrooms/GetAll`
+
+For controllers that provide multiple endpoints retrieving different entity types, the action name must specify which entity is being retrieved.
+
+Examples:
+
+- `api/Admin/GetAllUsers`
+- `api/Admin/GetAllChildren`
+
+## Operations with Specific Conditions
+
+Endpoints performing operations with specific conditions must clearly describe the condition or operation in the action name.
+
+Examples:
+
+- `api/Admin/GetNotArchived`
+- `api/SubIngredientRelation/UpdateOrder`
+
+This ensures that the purpose of each endpoint can be understood from its URL.
+
+## Parameter Passing
+
+Parameters must primarily be passed through either **route parameters** or the **request body**, depending on their purpose.
+
+### Route Parameters
+
+Route parameters should be used for identifying the entity or resource involved in an operation, or for passing simple values that form part of the endpoint's path.
+
+These parameters will typically represent primary keys, but other identifiers or values may be used when appropriate.
+
+Examples:
+
+- `api/Admin/Get/{id}`
+- `api/Admin/GetByUsername/{username}`
+- `api/SubIngredientRelation/Get/{parentId}/{childId}`
+
+### Request Body
+
+The request body should be used when an operation requires additional data, particularly when creating or updating entities.
+
+For example, an endpoint such as:
+
+`api/Admin/Update/{id}`
+
+May use the route parameter to identify the entity being updated, while the request body contains the updated data.
+
+### Query Parameters
+
+The use of query parameters should generally be avoided to maintain consistency across the API.
+
+Whenever possible, parameters should instead be passed through the URL path or request body, depending on the operation.
+
+Exceptions may be made when query parameters are more appropriate for the endpoint's functionality.
+
+# Server Setup
 
 The server will consist of docker containers such as a staging and production API, PostgreSQL database. It will integrate with Github actions to streamline development and automaticly update Staging and Production API to follow newest releases.
 To set this up correctly please follow these steps.
@@ -279,332 +585,3 @@ Then add the following line to the end of the file.
 ```
 
 This will run the bash script once every minute and write the output to `docker-deploy.log`
-
-### Running the API Locally
-
-1. Overwriting environment variables, by adding to the `"Infisical"` group in the `appsettings.Development.json`.
-
-   ```json
-   ...
-   "Infisical": {
-       "ClientId": "<ClientId>",
-       "ClientSecret": "<ClientSecret>",
-       "Workspace": "<Workspace>",
-
-       "DB_HOST": "localhost",
-       "DB_PORT": "7654",
-       "DB_NAME": "giraf",
-       "DB_USER": "postgres",
-       "DB_PASS": "postgres",
-
-       "CORE_DB_HOST": "localhost",
-       "CORE_DB_PORT": "7655",
-       "CORE_DB_NAME": "giraf_core_mock",
-       "CORE_DB_USER": "postgres",
-       "CORE_DB_PASS": "postgres",
-
-       "JWT_SECRET": "local-development-secret-key-123",
-       "BACKEND_PORT": "8080",
-       "PIXABAY_API_KEY": "<PixaBayApiKey>", // Get the Pixabay API key from https://pixabay.com/api/docs/
-       "PIXABAY_API_URL": "https://pixabay.com/api/",
-       "AI_BASE_URL": "<AI's IP-address>",
-       "CORE_BASE_URL": "<CORE's IP-address>"
-   }
-   ...
-   ```
-
-2. Have docker installed. Rename the file called `docker-compose-example.yml` to `docker-compose.yml` and update the credentials.
-
-3. Change directory to the folder containing the yml file:
-
-   ```bash
-   cd PATH TO YOUR FOLDER.
-   ```
-
-4. Run the docker compose file using the following command:
-   ```bash
-   docker compose -f docker-compose.yml up
-   ```
-
-> [!IMPORTANT]
-> The credentials must match the Infisical setup for development in secrets.
-
-> [!NOTE]
-> **_Adminer are interfaces to alter PostgreSQL database. (You can also use pgAdmin or any other tools for the database)_** <br>
-> **Adminer**: http://localhost:8000/ <br>
-#### Foodplanner DB
-> **Server**: postgres<br>
-> **Username**: postgres<br>
-> **Password**: postgres<br>
-> **Database**: giraf<br>
-#### Core DB
-> **Server**: core-postgres<br>
-> **Username**: postgres<br>
-> **Password**: postgres<br>
-> **Database**: giraf_core_mock<br>
-
-6. Navigate to the project directory:
-
-   ```bash
-   cd foodplanner-api/FoodplannerApi
-   ```
-
-7. Start the API locally:
-
-   ```bash
-   dotnet run
-   ```
-
-## API Documentation
-
-The API is documented using Swagger, available at:
-
-- http://localhost:8080/swagger/index.html
-
-## Testing
-Before running the tests, Docker Desktop must be running, the Docker Compose files most be set up. The application must not be running while the tests are being executed, as this may cause conflicts between the application and testing environments.
-
-Some tests may fail depending on the machine's configuration. This particularly applies to the Pact contract tests between Core and Foodplanner, as the current Pact setup requires an x64 architecture.
-
-Navigate to the `Test` directory.
-
-```bash
-cd foodplanner-api/Test
-```
-
-Run all tests with:
-
-```bash
-dotnet test
-```
-
-Run all Unit tests with:
-
-```bash
-dotnet test --filter "Category=Unit"
-```
-
-Run all Integration tests with:
-
-```bash
-dotnet test --filter "Category=Integration"
-```
-
-Run all End-to-End tests with:
-
-```bash
-dotnet test --filter "Category=E2E"
-```
-
-## Dummy Data
-
-The project includes a dummy data generator located in `Development/DummyData`, which can populate both the CoreMock and Foodplanner databases with predefined test data for development purposes.
-
-### Prerequisites
-
-Before generating dummy data, the following requirements must be met:
-
-1. The application must be configured to run locally, with `appsettings.Development.json` providing the necessary local database configuration through the Infisical settings.
-2. The PostgreSQL Docker containers must be running.
-3. The backend application must have been started at least once to initialize both databases and apply the required migrations through FluentMigrator.
-
-Once the databases have been initialized, the backend application does not need to remain running while generating dummy data. However, the PostgreSQL containers must remain active.
-
-### Database Requirements
-
-The dummy data generator is currently designed to work with clean databases, as some seeders rely on predefined IDs and relationships between records.
-
-If either database already contains data, the generated IDs may not match the expected values, potentially causing foreign key constraint violations.
-
-To ensure a clean database, the existing development database data can be removed by resetting the PostgreSQL storage used by the Docker containers.
-
-The relevant directories in the current local setup are:
-
-- `core-postgres`
-- `postgres`
-
-**Warning:** Removing these directories will permanently delete any database data stored within them. Stop the relevant containers before removing their data, and ensure that the directories are the actual storage locations used by Docker.
-
-After resetting the databases, restart the Docker containers and run the backend application again to recreate the database schemas through FluentMigrator.
-
-**Note:** PostgreSQL auto-increment sequences are not necessarily reset when records are deleted or transactions are rolled back. Therefore, a database with no records is not necessarily equivalent to a newly initialized database.
-
-### Running the Dummy Data Generator
-
-The dummy data generator can be executed from the repository root using the following commands:
-
-**Generate data for both databases (default):**
-
-```bash
-dotnet run --project Development/DummyData
-```
-
-Alternatively, explicitly specify the `all` argument:
-
-```bash
-dotnet run --project Development/DummyData -- all
-```
-
-**Generate data for the Foodplanner database only:**
-
-```bash
-dotnet run --project Development/DummyData -- foodplanner
-```
-
-**Generate data for the CoreMock database only:**
-
-```bash
-dotnet run --project Development/DummyData -- core
-```
-
-The generator can only be executed in the `Development` environment.
-
-### Adding or Modifying Dummy Data
-
-All dummy data definitions are located within the `Development/DummyData` directory.
-
-The generator is divided into two main directories:
-
-- `CoreMock/` — Contains seeders for users, classrooms, children, relationships, images, and other CoreMock data.
-- `Foodplanner/` — Contains seeders for meals, ingredients, packed items, and other Foodplanner data.
-
-Each seeder is responsible for inserting predefined records into its corresponding database tables.
-
-To add or modify dummy data, locate the relevant seeder and update its predefined data. New seeders must be registered in either `CoreMockSeeder.cs` or `FoodplannerSeeder.cs` to be executed.
-
-The order of execution is important, as records referenced by foreign keys must be inserted before their dependent records.
-
-### Transactions and Error Handling
-
-The generator uses PostgreSQL transactions to ensure that database operations are handled consistently.
-
-When generating dummy data:
-
-- All seeders for a selected database execute within a single transaction.
-- If every seeder completes successfully, the transaction is committed.
-- If a seeder fails, the transaction is rolled back, preventing partial data insertion within that database.
-- When using `all`, the CoreMock and Foodplanner databases are processed in separate transactions. A successful CoreMock transaction is not rolled back if Foodplanner subsequently fails.
-
-**Important:** Although failed transactions are rolled back, PostgreSQL auto-increment sequences may still advance. Since some seeders currently depend on predefined IDs, a failed execution may require resetting the affected development database before attempting another run.
-
-
-# Contributing
-
-Contributions are welcome! Follow these steps:
-
-1. Create a branch for your feature or bugfix:
-
-```bash
-git checkout -b feature-name
-```
-
-2. Commit your changes:
-
-```bash
-git commit -m "Add feature name"
-```
-
-3. Push to the branch:
-
-```bash
-git push origin feature-name
-```
-
-4. Open a pull request to the staging branch, test it, and then create a new pull request for main.
-
-# Rules for Endpoints
-
-All endpoints must follow the base format:
-
-`api/[controller]/[action]`
-
-The `[controller]` and `[action]` are placeholders identifying the controller and the method handling the HTTP request.
-
-Additional route parameters may be appended when necessary:
-
-`api/[controller]/[action]/{parameter}`
-
-- **[controller]:** The name of the controller handling the HTTP requests.
-- **[action]:** The method or operation being performed.
-- **{parameter}:** A value required by the endpoint, typically an entity's primary key, but other values may be used when appropriate.
-
-Endpoints may contain multiple route parameters if required by the operation.
-
-## Naming Convention
-
-Controller and action names must use **PascalCase**.
-
-Action names should clearly describe the operation being performed and, when necessary, the entity or condition involved.
-
-## Operations on a Specific Entity
-
-Endpoints performing Get, Update, or Delete operations on a specific entity must include the identifier in the URL path.
-
-The identifier will typically be the entity's primary key, represented by `/{id}`. However, other identifiers or parameters may be used when appropriate and should be named descriptively.
-
-Examples:
-
-- `api/Admin/Get/{id}`
-- `api/Admin/Update/{id}`
-- `api/Admin/Delete/{id}`
-- `api/Admin/GetByUsername/{username}`
-
-## Retrieving All Data
-
-Endpoints retrieving all entities of a given type without additional conditions must use the action name `GetAll`.
-
-Example:
-
-`api/Classrooms/GetAll`
-
-For controllers that provide multiple endpoints retrieving different entity types, the action name must specify which entity is being retrieved.
-
-Examples:
-
-- `api/Admin/GetAllUsers`
-- `api/Admin/GetAllChildren`
-
-## Operations with Specific Conditions
-
-Endpoints performing operations with specific conditions must clearly describe the condition or operation in the action name.
-
-Examples:
-
-- `api/Admin/GetNotArchived`
-- `api/SubIngredientRelation/UpdateOrder`
-
-This ensures that the purpose of each endpoint can be understood from its URL.
-
-## Parameter Passing
-
-Parameters must primarily be passed through either **route parameters** or the **request body**, depending on their purpose.
-
-### Route Parameters
-
-Route parameters should be used for identifying the entity or resource involved in an operation, or for passing simple values that form part of the endpoint's path.
-
-These parameters will typically represent primary keys, but other identifiers or values may be used when appropriate.
-
-Examples:
-
-- `api/Admin/Get/{id}`
-- `api/Admin/GetByUsername/{username}`
-- `api/SubIngredientRelation/Get/{parentId}/{childId}`
-
-### Request Body
-
-The request body should be used when an operation requires additional data, particularly when creating or updating entities.
-
-For example, an endpoint such as:
-
-`api/Admin/Update/{id}`
-
-May use the route parameter to identify the entity being updated, while the request body contains the updated data.
-
-### Query Parameters
-
-The use of query parameters should generally be avoided to maintain consistency across the API.
-
-Whenever possible, parameters should instead be passed through the URL path or request body, depending on the operation.
-
-Exceptions may be made when query parameters are more appropriate for the endpoint's functionality.
