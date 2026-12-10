@@ -77,7 +77,7 @@
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "[0-9]\\.[A-Z]"
+                  "regex": "[0-9]\\.[a-zA-Z]"
                 }
               ]
             }
