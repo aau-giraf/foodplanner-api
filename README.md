@@ -21,30 +21,47 @@ The Foodplanner API is a backend service for the GIRAF Foodplanner application, 
 
 ```plaintext
 src/
-├── FoodplannerApi/                        # Contains main functionality
-│   └── Controller/                        # API controllers for handling HTTP requests
-├── FoodplannerDataAccessSQL/              # Data access layer
-│   ├── Account/                           # Account repositories
-│   ├── FeedbackChat/                      # Feedback repositories
-│   ├── Image/                             # Image repositories
-│   ├── LunchBox/                          # LunchBox repositories
-│   └── Migrations/                        # Database migrations
-├── FoodplannerModels/                     # Model layer
-│   ├── Account/                           # Account models
-│   ├── FeedbackChat/                      # Feedback models
-│   ├── Image/                             # Image models
-│   └── LunchBox/                          # LunchBox models
-├── FoodplannerServices/                   # Service Layer
-│   ├── Account/                           # Account services
-│   ├── Auth/                              # Authentication services
-│   ├── FeedbackChat/                      # Feedback services
-│   ├── Image/                             # Image services
-│   └── LunchBox/                          # LunchBox services
-├── Test/                                  # Tests
-└── Development/                           # Development tools and utilities
-    └── DummyData/                         # Development database seeders
-        ├── CoreMock/                      # CoreMock dummy data seeders
-        └── Foodplanner/                   # Foodplanner dummy data seeders
+├── contracts/								# CORE contracts
+├── Development/                           	# Development tools and utilities
+│   └── DummyData/                         	# Development database seeders
+│       ├── CoreMock/                      	# CoreMock dummy data seeders
+│       └── Foodplanner/                   	# Foodplanner dummy data seeders
+├── docker-compose-example.yml				# Docker compose example file
+├── Dockerfile
+├── FoodplannerApi/							# Contains main functionality
+│   ├── appsettings.json
+│   ├── Controller/							# API controllers for handling HTTP requests
+│   └── Program.cs							# Building the application
+├── FoodplannerDataAccessSql/				# Data access layer
+│   ├── Account/							# Account repo.
+│   ├── Chat/								# Chat repo.
+│   ├── Codes/								# Codes repo.
+│   ├── CorePostgreSQLConnectionFactory.cs	# Creating connection CORE mock DB.
+│   ├── DapperExecutor.cs					# Handles PostgreSQL database operations
+│   ├── Image/								# Image repo.
+│   ├── Lunchbox/							# Lunchbox repo.
+│   ├── Migrations/							# Database migrations
+│   ├── PostgreSQLConnectionFactory.cs		# Creating connection Foodplanner DB.
+│   ├── Tags/								# Tags repo.
+│   └── Tts/								# TTS repo.
+├── FoodplannerModels/						# Model layer
+│   ├── DTOs/								# DTOs models
+│   ├── Entities/							# Entities models
+│   └── Interfaces/							# Interfaces models
+├── FoodplannerServices/					# Service Layer
+│   ├── Account/							# Account service
+│   ├── Auth/								# Auth service
+│   ├── Chat/								# Chat service
+│   ├── Codes/								# Codes service
+│   ├── DelayService.cs						# Delay/timer service
+│   ├── ExternalApi/						# External API service (CORE and AI)
+│   ├── Hubs/								# Hub service
+│   ├── Image/								# Image service
+│   ├── Lunchbox/							# Lunchbox service
+│   ├── Secret/								# Secret service
+│   └── Tags/								# Tags service
+├── README.md
+└── Test/									# Tests
 ```
 
 ## Migrations
