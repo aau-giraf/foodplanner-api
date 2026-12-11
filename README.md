@@ -85,6 +85,7 @@ dotnet restore
 ```
 
 **If you are looking for server setup, look in the bottom of the README**
+
 ### Running the API Locally
 
 1. Setup development environment:
@@ -434,6 +435,7 @@ Whenever possible, parameters should instead be passed through the URL path or r
 Exceptions may be made when query parameters are more appropriate for the endpoint's functionality.
 
 # Server Setup
+**This setup guide was created before seperating the database into two seperate databases, and making connections to the core and ai applications, so its highly likely that it does not work.**
 
 The server will consist of docker containers such as a staging and production API, PostgreSQL database. It will integrate with Github actions to streamline development and automaticly update Staging and Production API to follow newest releases.
 To set this up correctly please follow these steps.
