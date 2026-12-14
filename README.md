@@ -33,22 +33,22 @@ src/
 │   ├── Controller/							# API controllers for handling HTTP requests
 │   └── Program.cs							# Building the application
 ├── FoodplannerDataAccessSql/				# Data access layer
-│   ├── Account/							# Account repo.
-│   ├── Chat/								# Chat repo.
-│   ├── Codes/								# Codes repo.
+│   ├── Account/							# Account repository
+│   ├── Chat/								# Chat repository
+│   ├── Codes/								# Codes repository
 │   ├── CorePostgreSQLConnectionFactory.cs	# Creating connection CORE mock DB.
 │   ├── DapperExecutor.cs					# Handles PostgreSQL database operations
-│   ├── Image/								# Image repo.
-│   ├── Lunchbox/							# Lunchbox repo.
+│   ├── Image/								# Image repository
+│   ├── Lunchbox/							# Lunchbox repository
 │   ├── Migrations/							# Database migrations
 │   ├── PostgreSQLConnectionFactory.cs		# Creating connection Foodplanner DB.
-│   ├── Tags/								# Tags repo.
-│   └── Tts/								# TTS repo.
+│   ├── Tags/								# Tags repository
+│   └── Tts/								# TTS repository
 ├── FoodplannerModels/						# Model layer
 │   ├── DTOs/								# DTOs models
 │   ├── Entities/							# Entities models
 │   └── Interfaces/							# Interfaces models
-├── FoodplannerServices/					# Service Layer
+├── FoodplannerServices/					# Service layer
 │   ├── Account/							# Account service
 │   ├── Auth/								# Auth service
 │   ├── Chat/								# Chat service
@@ -196,7 +196,7 @@ The API is documented using Swagger, available at:
 ## Testing
 Before running the tests, Docker Desktop must be running, the Docker Compose files most be set up. The application must not be running while the tests are being executed, as this may cause conflicts between the application and testing environments.
 
-Some tests may fail depending on the machine's configuration. This particularly applies to the Pact contract tests between Core and Foodplanner, as the current Pact setup requires an x64 architecture.
+Some tests may fail depending on the machine's configuration. This particularly applies to the Pact contract tests between CORE and Foodplanner, as the current Pact setup requires an x64 architecture.
 
 Navigate to the `Test` directory.
 
@@ -452,9 +452,9 @@ Whenever possible, parameters should instead be passed through the URL path or r
 Exceptions may be made when query parameters are more appropriate for the endpoint's functionality.
 
 # Server Setup
-**This setup guide was created before seperating the database into two seperate databases, and making connections to the core and ai applications, so its highly likely that it does not work.**
+**This setup guide was created before seperating the database into two seperate databases, and making connections to the CORE and AI applications, so its highly likely that it does not work.**
 
-The server will consist of docker containers such as a staging and production API, PostgreSQL database. It will integrate with Github actions to streamline development and automaticly update Staging and Production API to follow newest releases.
+The server will consist of docker containers such as a staging and production API, PostgreSQL database. It will integrate with GitHub actions to streamline development and automaticly update Staging and Production API to follow newest releases.
 To set this up correctly please follow these steps.
 
 1. First step is to figure out where to host the server. A great place is AAU's own hosting platform https://strato-new.claaudia.aau.dk here the most important thing is to pick a server running Ubuntu.
