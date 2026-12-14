@@ -21,47 +21,47 @@ The Foodplanner API is a backend service for the GIRAF Foodplanner application, 
 
 ```plaintext
 src/
-├── contracts/								# CORE contracts
-├── Development/                           	# Development tools and utilities
-│   └── DummyData/                         	# Development database seeders
-│       ├── CoreMock/                      	# CoreMock dummy data seeders
-│       └── Foodplanner/                   	# Foodplanner dummy data seeders
-├── docker-compose-example.yml				# Docker compose example file
+├── contracts/                              # CORE contracts
+├── Development/                            # Development tools and utilities
+│   └── DummyData/                          # Development database seeders
+│       ├── CoreMock/                       # CoreMock dummy data seeders
+│       └── Foodplanner/                    # Foodplanner dummy data seeders
+├── docker-compose-example.yml              # Docker compose example file
 ├── Dockerfile
-├── FoodplannerApi/							# Contains main functionality
+├── FoodplannerApi/                         # Contains main functionality
 │   ├── appsettings.json
-│   ├── Controller/							# API controllers for handling HTTP requests
-│   └── Program.cs							# Building the application
-├── FoodplannerDataAccessSql/				# Data access layer
-│   ├── Account/							# Account repository
-│   ├── Chat/								# Chat repository
-│   ├── Codes/								# Codes repository
-│   ├── CorePostgreSQLConnectionFactory.cs	# Creating connection CORE mock DB.
-│   ├── DapperExecutor.cs					# Handles PostgreSQL database operations
-│   ├── Image/								# Image repository
-│   ├── Lunchbox/							# Lunchbox repository
-│   ├── Migrations/							# Database migrations
-│   ├── PostgreSQLConnectionFactory.cs		# Creating connection Foodplanner DB.
-│   ├── Tags/								# Tags repository
-│   └── Tts/								# TTS repository
-├── FoodplannerModels/						# Model layer
-│   ├── DTOs/								# DTOs models
-│   ├── Entities/							# Entities models
-│   └── Interfaces/							# Interfaces models
-├── FoodplannerServices/					# Service layer
-│   ├── Account/							# Account service
-│   ├── Auth/								# Auth service
-│   ├── Chat/								# Chat service
-│   ├── Codes/								# Codes service
-│   ├── DelayService.cs						# Delay/timer service
-│   ├── ExternalApi/						# External API service (CORE and AI)
-│   ├── Hubs/								# Hub service
-│   ├── Image/								# Image service
-│   ├── Lunchbox/							# Lunchbox service
-│   ├── Secret/								# Secret service
-│   └── Tags/								# Tags service
+│   ├── Controller/                         # API controllers for handling HTTP requests
+│   └── Program.cs                          # Building the application
+├── FoodplannerDataAccessSql/               # Data access layer
+│   ├── Account/                            # Account repository
+│   ├── Chat/                               # Chat repository
+│   ├── Codes/                              # Codes repository
+│   ├── CorePostgreSQLConnectionFactory.cs  # Creating connection CORE mock DB.
+│   ├── DapperExecutor.cs                   # Handles PostgreSQL database operations
+│   ├── Image/                              # Image repository
+│   ├── Lunchbox/                           # Lunchbox repository
+│   ├── Migrations/                         # Database migrations
+│   ├── PostgreSQLConnectionFactory.cs      # Creating connection Foodplanner DB.
+│   ├── Tags/                               # Tags repository
+│   └── Tts/                                # TTS repository
+├── FoodplannerModels/                      # Model layer
+│   ├── DTOs/                               # DTOs models
+│   ├── Entities/                           # Entities models
+│   └── Interfaces/                         # Interfaces models
+├── FoodplannerServices/                    # Service layer
+│   ├── Account/                            # Account service
+│   ├── Auth/                               # Auth service
+│   ├── Chat/                               # Chat service
+│   ├── Codes/                              # Codes service
+│   ├── DelayService.cs                     # Delay/timer service
+│   ├── ExternalApi/                        # External API service (CORE and AI)
+│   ├── Hubs/                               # Hub service
+│   ├── Image/                              # Image service
+│   ├── Lunchbox/                           # Lunchbox service
+│   ├── Secret/                             # Secret service
+│   └── Tags/                               # Tags service
 ├── README.md
-└── Test/									# Tests
+└── Test/                                   # Tests
 ```
 
 ## Migrations
