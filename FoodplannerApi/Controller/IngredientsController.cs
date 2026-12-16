@@ -40,7 +40,7 @@ public class IngredientsController(IIngredientsService ingredientService, IAuthS
     // URL: api/Ingredients/Get/{id}
     // Retrieves an ingredient by its ID.
     [HttpGet("{id}")]
-    [Authorize(Roles = "Child, Parent")]
+    [Authorize(Roles = "Child, Parent, Teacher")]
     [ProducesResponseType(typeof(Ingredient), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponseDTO), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(int id)
